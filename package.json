@@ -1,0 +1,21 @@
+{
+  "name": "kareem-portfolio",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 3000",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 3000",
+    "test": "node --test tests/portfolio.test.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.56.1",
+    "vite": "^7.2.2"
+  },
+  "dependencies": {
+    "@fontsource/dm-sans": "^5.3.1",
+    "@fontsource/manrope": "^5.3.2",
+    "three": "^0.187.0"
+  }
+}
