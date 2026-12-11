@@ -1,39 +1,114 @@
-// Replace the sample content here. Media paths are relative to public/.
-// Do not put private credentials in this file: it is shipped to the browser.
+// Public copy grounded in the owner's brief and the sources recorded in docs/.
+// Project-level production roles remain separate from OpenVL co-founder credits.
 export const profile = {
-  name: 'Kareem',
-  wordmark: 'kareem',
-  title: 'A world of ideas.',
-  introduction: 'A collection of things I make, questions I follow, and ideas taking shape.',
-  bio: 'This is the beginning of my portfolio. A space for considered work, unexpected connections, and the stories behind the things I create.',
-  portrait: '', // Example: '/media/profile/portrait.jpg'
-  email: '', // Add your public contact address to enable email and copy actions.
-  links: [], // Example: { label: 'LinkedIn', url: 'https://www.linkedin.com/in/your-name/' }
+  name: 'Karim Yehia', wordmark: 'karim', title: 'A world of memory.',
+  introduction: 'Digital documentation is the thread through my practice: capturing, interpreting, reconstructing, and sharing places and memories.',
+  bio: 'I’m a curator, researcher, and co-founder of OpenVL with Adam Gera. My practice connects the documentation of Palestinian architectural heritage with research, public access, and the ways people encounter cultural material.',
+  philosophy: 'Documentation is a form of cultural responsibility. A digital record can become evidence, a reconstruction, an exhibition, or an encounter with a place remembered. Each form asks what we preserve, how we interpret it, and who can access it.',
+  interview: 'https://2and3dmagazine.rijksmuseum.nl/2026/2and3d-photography-2026#Karim-Yehia',
+  portrait: '', email: '',
+  links: [
+    {label:'My LinkedIn',url:'https://www.linkedin.com/in/kareemyah/'},
+    {label:'OpenVL',url:'https://www.open-vl.com/'},
+    {label:'OpenVL on LinkedIn',url:'https://www.linkedin.com/company/openvl'},
+  ],
 };
+
+export const practiceAreas = [
+  {id:'documentation',title:'Digital Documentation & Reconstruction',shortTitle:'Documentation',kicker:'01 / RECORD & RECONSTRUCT',description:'From spatial capture and archival images to digital models. A practice of recording what remains, interpreting evidence, and making places accessible.'},
+  {id:'curation',title:'Curation & Museology',shortTitle:'Curation & Museology',kicker:'02 / INTERPRET & ENCOUNTER',description:'Research becomes a public encounter through exhibitions, physical models, publications, and immersive environments.'},
+  {id:'artworks',title:'Selected Artworks',shortTitle:'Selected Artworks',kicker:'03 / EXPERIMENT & EXPRESS',description:'A space for individual artistic work and experiments in image, material, and movement. The selection is taking shape.'},
+];
+
+const story = {label:'OpenVL — project narrative & credits',url:'https://story.open-vl.com/'};
+const interview = {label:'Rijksmuseum — interview with Karim Yehia',url:profile.interview};
+const openvlRole = 'Co-founder of OpenVL with Adam Gera. The project methods and outputs presented here are credited to OpenVL and its collaborators.';
 
 export const projects = [
   {
-    slug: 'form-and-field', number: '01', title: 'Form & Field', category: 'Visual identity',
-    description: 'A study in balance. An identity built around simple forms and a little room to breathe.',
-    theme: 'form', cover: '', images: [], sample: true,
-    challenge: 'How can a small set of shapes become a distinctive visual language?',
-    approach: 'This sample explores bold typography, warm color, and a modular graphic system. Replace this text with your process and your contribution.',
-    outcome: 'A visual direction to demonstrate the portfolio layout. This is sample content, not a completed client engagement.',
+    slug:'lifta',number:'01',title:'Lifta',area:'documentation',kind:'case',statusLabel:'Flagship project',
+    summary:'A record of architecture that remains. Spatial documentation becomes an invitation to look, study, and preserve.',
+    context:'Lifta, Jerusalem, was an early site in OpenVL’s development of a documentation workflow. The initiative’s account describes recording 300 m² using LiDAR and aerial photogrammetry.',
+    contribution:openvlRole,
+    method:'Laser measurements and overlapping aerial photographs informed the spatial record. Surveyors, engineers, and architectural offices supported the work with scanning services.',
+    result:'A digital model extends access to the recorded architecture. OpenVL links the Lifta model through its public archive, connecting documentation with further study.',
+    location:'Lifta, Jerusalem',
+    collaborators:['OpenVL','Surveyors, engineers, and architectural offices'],
+    sources:[story,{label:'OpenVL — archive links',url:'https://linktr.ee/OpenVL'}],
+    externalViewer:{label:'Explore Lifta on Nira',url:'https://openvl.nira.app/a/zAANKHONT7yhUbLhQpMHwQ/1',note:'External 3D viewer. Internet access and sign-in may be required.'},
+    steps:[
+      {title:'Capture',text:'LiDAR and aerial photogrammetry record the building’s shape and surface. OpenVL describes 300 m² documented at Lifta.'},
+      {title:'Process',text:'Spatial data is aligned, optimised, and preserved as part of the documentation workflow.'},
+      {title:'Share',text:'A model and its site resources open the record to exploration, architectural research, and preservation.'},
+    ],
   },
   {
-    slug: 'between-spaces', number: '02', title: 'Between spaces', category: 'Digital experience',
-    description: 'Finding clarity in the in-between. A digital concept with space to slow down.',
-    theme: 'spaces', cover: '', images: [], sample: true,
-    challenge: 'What happens when a digital experience gives its content more space?',
-    approach: 'An exploration of quiet hierarchy, generous spacing, and a focused interface. Your sketches, decisions, and iterations will live here.',
-    outcome: 'A sample case-study structure, ready for your real project and its results.',
+    slug:'archival-reconstruction',number:'02',title:'Reconstructing absence',area:'documentation',kind:'film',
+    summary:'Reading old images for spatial structure. A film study of a building reconstructed through archival evidence.',
+    context:'This study begins with collected archival imagery and the question of how a building can be understood in three dimensions.',
+    contribution:'The project team collected archival imagery, inferred the building’s structure, and used digital technologies to produce a 3D model, as described by Karim.',
+    method:'Archival imagery, spatial interpretation, and digital reconstruction. The exact software and underlying model are not represented by this film excerpt.',
+    result:'A four-second reconstruction film, presented with an artistic particle interpretation of one frame.',
+    dateLabel:'Reconstruction study',location:'Site identification forthcoming',collaborators:[],sources:[],
+    cover:`${import.meta.env.BASE_URL}media/memory/recreation-poster.webp`,steps:[],
   },
   {
-    slug: 'small-experiments', number: '03', title: 'Small experiments', category: 'Creative exploration',
-    description: 'Following curiosity. A collection of studies in shape, movement, and possibility.',
-    theme: 'experiment', cover: '', images: [], sample: true,
-    challenge: 'Where can an idea go when there is no fixed brief?',
-    approach: 'A place for personal explorations, prototypes, and work in progress. Add your experiments and explain what each one taught you.',
-    outcome: 'An open-ended sample, ready for images, videos, and discoveries from your practice.',
+    slug:'visualising-saffuriya',number:'03',title:'Visualising Saffuriya',area:'curation',kind:'case',
+    summary:'Research carried through a village reconstruction, a physical model, a publication, and an exhibition.',
+    context:'People from Saffuriya approached OpenVL to research and reconstruct their village. The official account describes two years of architectural research drawing on historical maps, photographs, documents, and recorded memories.',
+    contribution:openvlRole,
+    method:'Archival and oral material informed the reconstruction. A physical model relates buildings to the landscape, while a publication of approximately 400 pages holds research and archival material.',
+    result:'The exhibition at Belqees Gallery in Nazareth’s Old Market ran from 23 May to 25 July 2026, with public conversations, talks, and workshops.',
+    dateLabel:'23 May–25 July 2026',location:'Belqees Gallery · Nazareth',
+    collaborators:['OpenVL','People from Saffuriya','Shaden Hamed-Safadi','Raghad Khoury','Dr. Saleh Abboud','Belqees Gallery'],sources:[story,{label:'Visualising Saffuriya — exhibition & publication',url:'https://store.open-vl.com/'},{label:'Founders’ dialogue — public programme',url:'https://store.open-vl.com/event/openvl-dialogue-2026-06-13'}],
+    steps:[
+      {title:'Research',text:'Historical maps and photographs, documents, and recorded memories form the source material.'},
+      {title:'Reconstruct',text:'Digital reconstruction and a physical model relate architecture to the village landscape.'},
+      {title:'Interpret',text:'An exhibition, publication, talks, and workshops create different ways to encounter the research.'},
+    ],
+  },
+  {
+    slug:'sheikh-mwanis',number:'04',title:'Sheikh Mwanis',area:'curation',kind:'case',
+    summary:'When architecture can no longer be scanned, scattered records and lived memories become a starting point.',
+    context:'OpenVL describes Sheikh Mwanis as a reconstruction project for vanished architecture. Historical evidence and people’s memories expanded the initiative’s work beyond recording standing buildings.',
+    contribution:openvlRole,
+    method:'Maps establish spatial relationships; photographs and documents inform architectural detail; oral histories bring names and lived experience. The evidence varies by detail, and gaps remain part of the research.',
+    result:'Models, archival displays, and digital experiences were presented at Tishreen Gallery in Taybe in October 2024 and Beit Barakat in Jaffa in February 2025.',
+    dateLabel:'2024–2025',location:'Taybe & Jaffa',
+    collaborators:['OpenVL','Tishreen Gallery','Beit Barakat'],sources:[story],
+    steps:[
+      {title:'Gather',text:'Bring maps, photographs, documents, and oral histories into a shared research context.'},
+      {title:'Read',text:'Distinguish what each source supports, while keeping gaps and interpretations visible.'},
+      {title:'Exhibit',text:'Models, archival displays, and digital experiences bring the research into a public setting.'},
+    ],
+  },
+  {
+    slug:'frameless-london',number:'05',title:'Palestinian places at FRAMELESS',area:'curation',kind:'case',
+    summary:'An archive at the scale of a room. 360° documentation created an immersive encounter with Palestinian heritage sites.',
+    context:'On 8 May 2025, 360° documentation of ten heritage sites surrounded guests at FRAMELESS in London. OpenVL’s project narrative identifies the event as the Asfari Foundation fundraising gala, in collaboration with the Palestinian Museum.',
+    contribution:openvlRole,
+    method:'360° imagery translated documented places into an immersive environment. In the Rijksmuseum interview, Karim describes the emotional significance of encountering these places for Palestinians in the diaspora.',
+    result:'The event offered a spatial introduction to places that some guests knew through stories, images, or inherited memory.',
+    dateLabel:'8 May 2025',location:'FRAMELESS · London',
+    collaborators:['OpenVL','Asfari Foundation','Palestinian Museum'],sources:[story,interview],
+    steps:[
+      {title:'Document',text:'360° documentation records views of ten Palestinian heritage sites.'},
+      {title:'Translate',text:'The documented imagery is shared at room scale in an immersive environment.'},
+      {title:'Encounter',text:'Visitors meet the sites spatially, connecting documentation with memory and public understanding.'},
+    ],
+  },
+  {
+    slug:'a-place-remembered',number:'06',title:'A Place Remembered',area:'documentation',kind:'upcoming',statusLabel:'Project introduction',
+    summary:'My grandmother’s memories as a starting point for a virtual reconstruction. A personal thread between testimony, evidence, and place.',
+    context:'This project grows from my grandmother explaining her memories and the work of reconstructing a place through her account. It sits alongside my broader practice of digital documentation.',
+    contribution:'A family memory and virtual reconstruction project, introduced here through Karim’s account. Detailed project credits will accompany the source material.',
+    method:'The approach brings testimony into dialogue with documentary evidence and reconstructed interpretation. Each layer has a different relationship to what can be remembered or established.',
+    result:'A virtual reconstruction described by Karim. The testimony and associated images will be presented as a dedicated encounter when the selected recordings are available.',
+    location:'',collaborators:[],sources:[],
+    steps:[
+      {title:'Testimony',text:'The remembered place begins with my grandmother’s own account and the details she chooses to describe.'},
+      {title:'Evidence',text:'Documents and images can support, complicate, or leave open the details of a remembered place.'},
+      {title:'Interpretation',text:'A reconstruction gives spatial form to the inquiry while preserving the distinction between testimony and evidence.'},
+    ],
   },
 ];

@@ -1,0 +1,63 @@
+{
+  "source_filename": "take-1.mp4",
+  "source_sha256": "559720d8d2f56e8888b873ca7f9b1a76a7c03f9be48cea4c496cd8ff540f8e5c",
+  "duration_seconds": 4,
+  "width": 960,
+  "height": 720,
+  "frames_per_second": 30,
+  "audio_streams": 0,
+  "source_kind": "user-uploaded film of a forensic architectural reconstruction; underlying 3D model not supplied",
+  "location": "unconfirmed",
+  "project_title": "unconfirmed",
+  "web_derivatives": [
+    {
+      "path": "public/media/memory/frame-01.webp",
+      "bytes": 94660,
+      "sha256": "fe223b672e5a5f104d88943c375191159e7da10f7180bb89905ff6df6ef161ff"
+    },
+    {
+      "path": "public/media/memory/frame-02.webp",
+      "bytes": 94522,
+      "sha256": "16c075b692ec891c0b4d929b8319605df6633df79b58465cc67a68c0faaabc1d"
+    },
+    {
+      "path": "public/media/memory/frame-03.webp",
+      "bytes": 82996,
+      "sha256": "78974602890166739086660b5fe2c6dbb4b3275b28a5b46c24780d9120f39bdc"
+    },
+    {
+      "path": "public/media/memory/recreation-poster.webp",
+      "bytes": 94744,
+      "sha256": "bbcda3d06e5f25c6e6a085d4e0b65b3a3dfa8b66a727d516dfe27934b6d8dd11"
+    },
+    {
+      "path": "public/media/memory/recreation-study.mp4",
+      "bytes": 2272388,
+      "sha256": "1282247a1bc129f0f26cc75a61e9fb74f59077c7ee3a3b439e87760c3d5f003d"
+    }
+  ],
+  "derived_frames_seconds": {
+    "recreation-poster.webp": 0.5,
+    "frame-01.webp": 0,
+    "frame-02.webp": 1.5,
+    "frame-03.webp": 3.5
+  },
+  "archive_status": "Recreation.zip exceeds the attachment transfer limit of 32 MiB and has not been inspected",
+  "user_reported_context": {
+    "creator_identity": "User confirms they are Karim Yehia, the Rijksmuseum interviewee",
+    "project_type": "Forensic reconstruction, separate from the grandmother’s testimony/memory reconstruction project",
+    "method_summary": "Collected archival imagery, inferred the building’s three-dimensional structure, and used newer technologies to generate a 3D model",
+    "practice_context": "Reconstructing depopulated/demolished villages",
+    "verification_scope": "Context supplied by the owner; source archival imagery, detailed workflow, and underlying 3D geometry have not been reviewed",
+    "exact_software_or_algorithm": "not supplied",
+    "underlying_3d_model": "not supplied",
+    "relationship_to_sheikh_mohammed_project": "unconfirmed"
+  },
+  "interview_reference": {
+    "url": "https://2and3dmagazine.rijksmuseum.nl/2026/2and3d-photography-2026#Karim-Yehia",
+    "interviewee": "Karim Yehia",
+    "identity_confirmation": "User confirms the interview is theirs",
+    "use": "Attributed context for the portfolio’s general philosophy of memory preservation and access",
+    "limitation": "Not evidence that take-1.mp4 depicts a particular interview event, exhibition, site, or reconstruction technique"
+  }
+}
