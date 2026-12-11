@@ -1,0 +1,146 @@
+.soundscape-root {
+  --soundscape-ink: #e8e9e4;
+  --soundscape-muted: #9aa7ad;
+  color: var(--soundscape-ink);
+  font-family: 'DM Sans', Arial, sans-serif;
+}
+.soundscape-root *, .soundscape-root *::before, .soundscape-root *::after { box-sizing: border-box; }
+.soundscape-root [hidden] { display: none !important; }
+.soundscape-root button { font: inherit; cursor: pointer; }
+.soundscape-root button:disabled { cursor: default; opacity: .4; }
+.soundscape-root button:focus-visible, .soundscape-root input:focus-visible { outline: 2px solid #c2d8e1; outline-offset: 5px; }
+.soundscape-root svg { width: 19px; height: 19px; flex-shrink: 0; }
+.soundscape-dock {
+  position: fixed;
+  z-index: 65;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  left: 24px;
+  display: flex;
+  align-items: center;
+  border: 1px solid #c4dbe42b;
+  border-radius: 28px;
+  background: #0c141ceF;
+  color: #c3d0d6;
+  box-shadow: 0 6px 28px #0002;
+  backdrop-filter: blur(18px);
+}
+.theme-dark .soundscape-dock { left: 4.5%; bottom: 105px; }
+.soundscape-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 15px;
+  background: none;
+  border: 0;
+  border-radius: 25px 0 0 25px;
+  color: inherit;
+  font-size: 11px !important;
+  letter-spacing: .1px;
+}
+.soundscape-toggle svg { opacity: .55; }
+.soundscape-root[data-state=playing] .soundscape-toggle svg { opacity: 1; color: #c7e4e9; }
+.soundscape-volume-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 32px;
+  min-height: 44px;
+  border: 0;
+  border-left: 1px solid #c4dbe41c;
+  border-radius: 0 25px 25px 0;
+  background: none;
+  color: #a5b6bf;
+}
+.soundscape-toggle:hover, .soundscape-volume-button:hover { background: #bfd6e10c; color: #f3f4eb; }
+.soundscape-volume-button svg { width: 17px; height: 17px; }
+.soundscape-volume-panel {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 0;
+  width: 240px;
+  max-width: calc(100vw - 36px);
+  padding: 21px;
+  background: #101b25f7;
+  border: 1px solid #c4dbe42b;
+  border-radius: 13px;
+  box-shadow: 0 10px 40px #0004;
+}
+.soundscape-panel-title { font: 400 19px/1.3 Georgia, serif; color: #e1e7e4; margin: 0 0 22px; }
+.soundscape-volume-label { display: flex; justify-content: space-between; align-items: baseline; font-size: 11px; margin-bottom: 12px; }
+.soundscape-volume-label output { font: 9px 'Courier New', monospace; color: #a1b7c2; }
+.soundscape-volume-panel input { display: block; width: 100%; height: 24px; margin: 0; accent-color: #c0d9df; cursor: ew-resize; }
+.soundscape-panel-note { margin: 15px 0 0; font-size: 9px; line-height: 1.7; color: #8d9fa8; }
+.soundscape-notice { position: absolute; left: 0; bottom: calc(100% + 12px); width: 250px; max-width: calc(100vw - 36px); padding: 14px; background: #14222df5; border: 1px solid #c4dbe42b; border-radius: 10px; font-size: 11px; line-height: 1.7; color: #c2d1d8; }
+.soundscape-entry {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  height: 100svh;
+  max-height: none;
+  padding: 45px 24px;
+  border: 0;
+  overflow: auto;
+  background: radial-gradient(ellipse at 52% 44%, #162b356b, transparent 60%), #070d12;
+  color: var(--soundscape-ink);
+  text-align: center;
+  isolation: isolate;
+}
+.soundscape-entry[open] { display: grid; place-items: center; }
+.soundscape-entry::backdrop { background: #070d12; }
+.soundscape-entry-content { position: relative; z-index: 2; width: min(650px, 100%); padding: 30px 0; }
+.soundscape-entry-kicker { margin: 0 0 38px; color: #9eb0b7; font: 8px/1.8 'Courier New', monospace; letter-spacing: 2.2px; }
+.soundscape-entry h2 { margin: 0; font: 400 clamp(60px, 9vw, 124px)/.99 Georgia, 'Times New Roman', serif; letter-spacing: -.055em; }
+.soundscape-entry h2 em { font-weight: 400; color: #b3c5cb; }
+.soundscape-entry-description { margin: 32px auto 0; color: #93a7b1; font-size: 13px; line-height: 1.9; letter-spacing: .1px; }
+.soundscape-entry-actions { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 42px; }
+.soundscape-entry-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 13px; min-height: 49px; padding: 13px 22px; border-radius: 30px; font-size: 11px; transition: background .25s, border-color .25s; }
+.soundscape-enter-sound { background: #c7d8dc; border: 1px solid #c7d8dc; color: #101f28; }
+.soundscape-enter-sound:hover { background: #e2ecea; border-color: #e2ecea; }
+.soundscape-enter-quiet { background: transparent; border: 1px solid #adc6d033; color: #b2c2ca; }
+.soundscape-enter-quiet:hover { background: #b1cbd20b; border-color: #adc6d070; }
+.soundscape-enter-quiet > span { margin-left: 7px; font-family: Arial, sans-serif; }
+.soundscape-entry-note { margin: 23px 0 0; font-size: 9px; line-height: 1.7; color: #758b97; }
+.soundscape-entry-bottom { position: absolute; left: 20px; right: 20px; bottom: max(27px, env(safe-area-inset-bottom)); color: #596e7b; font: 7px/1.8 'Courier New', monospace; letter-spacing: 2px; }
+.soundscape-atmosphere { position: absolute; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; }
+.soundscape-atmosphere i { position: absolute; left: 50%; top: 48%; width: min(76vw, 950px); aspect-ratio: 1; border: 1px solid #94bed218; border-radius: 50%; transform: translate(-50%, -50%) rotate(-25deg) scaleY(.56); }
+.soundscape-atmosphere i:nth-child(2) { width: min(93vw, 1160px); border-color: #94bed20b; transform: translate(-50%, -50%) rotate(23deg) scaleY(.63); }
+.soundscape-atmosphere i:nth-child(3) { width: min(65vw, 800px); border-color: #94bed20d; transform: translate(-50%, -50%) rotate(64deg) scaleY(.69); }
+.soundscape-atmosphere span { position: absolute; width: 5px; height: 5px; left: 26%; top: 36%; border-radius: 50%; background: #b8d3d78c; box-shadow: 0 0 28px 7px #a0c8d518, 45vw 37vh 0 -1px #b8d3d755, 52vw -9vh 0 -1px #b8d3d733, 9vw 40vh 0 -1px #b8d3d733; animation: soundscape-breathe 14s ease-in-out infinite alternate; }
+@keyframes soundscape-breathe { from { opacity: .3; } to { opacity: .85; } }
+@media (max-width: 760px) {
+  .soundscape-dock { left: 18px; bottom: max(18px, env(safe-area-inset-bottom)); }
+  .theme-dark .soundscape-dock { left: 5%; bottom: 64px; }
+  .soundscape-toggle { padding: 8px 12px; }
+  .soundscape-entry { padding: 30px 24px; }
+  .soundscape-entry-kicker { font-size: 7px; letter-spacing: 1.5px; margin-bottom: 32px; }
+  .soundscape-entry h2 { font-size: clamp(60px, 15vw, 100px); }
+  .soundscape-entry-description { font-size: 12px; margin-top: 27px; }
+  .soundscape-entry-actions { gap: 12px; margin-top: 34px; }
+  .soundscape-entry-actions button { padding: 13px 17px; }
+  .soundscape-atmosphere i { width: 130vw; }
+  .soundscape-atmosphere i:nth-child(2) { width: 160vw; }
+  .soundscape-atmosphere i:nth-child(3) { width: 110vw; }
+}
+@media (max-width: 380px) {
+  .soundscape-entry { padding: 28px 20px; }
+  .soundscape-entry-actions { flex-direction: column; gap: 12px; }
+  .soundscape-entry-actions button { min-width: 180px; }
+  .soundscape-entry-kicker { letter-spacing: .9px; }
+  .soundscape-entry h2 { font-size: 61px; }
+}
+@media (max-height: 620px) and (min-width: 600px) {
+  .soundscape-entry { padding: 24px; }
+  .soundscape-entry-content { padding: 8px 0; }
+  .soundscape-entry h2 { font-size: 65px; }
+  .soundscape-entry-kicker { margin-bottom: 15px; }
+  .soundscape-entry-description { margin-top: 17px; }
+  .soundscape-entry-actions { margin-top: 20px; }
+  .soundscape-entry-note { margin-top: 15px; }
+  .soundscape-entry-bottom { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .soundscape-root *, .soundscape-root *::before, .soundscape-root *::after { animation: none !important; transition: none !important; }
+}

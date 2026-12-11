@@ -22,6 +22,21 @@ before(async () => {
 });
 after(async () => { await browser?.close(); server?.kill(); });
 
+// Navigation tests start after the independently tested first-visit sound choice.
+async function newPage(options = {}, instance = browser) {
+  const page = await instance.newPage(options);
+  await page.addInitScript(() => sessionStorage.setItem('portfolio-entered', 'quiet'));
+  return page;
+}
+
+async function decodeImages(locator) {
+  for (const image of await locator.all()) {
+    await image.scrollIntoViewIfNeeded();
+    await image.evaluate(img => img.decode());
+    assert.ok(await image.evaluate(img => img.naturalWidth > 0 && img.naturalHeight > 0));
+  }
+}
+
 async function prepareMemoryCapture(page) {
   for (const frame of await page.locator('.memory-frame-grid img').all()) {
     await frame.scrollIntoViewIfNeeded();
@@ -36,7 +51,7 @@ async function prepareMemoryCapture(page) {
 }
 
 test('home, constellation, curated index, case studies and navigation work', async () => {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  const page = await newPage({ viewport: { width: 1440, height: 1000 } });
   const errors = [];
   page.on('pageerror', err => errors.push(err.message));
   await page.goto(`${base}/`);
@@ -57,7 +72,7 @@ test('home, constellation, curated index, case studies and navigation work', asy
   assert.equal(await externalViewer.getAttribute('target'), '_blank');
   assert.match(await externalViewer.getAttribute('rel'), /noopener/);
   assert.ok(await page.locator('.practice-credits a[href="https://story.open-vl.com/"]').count());
-  await page.screenshot({ path: 'test-results/case-desktop.png', fullPage: true });
+  await page.locator('.journey-stage').screenshot({ path: 'test-results/case-desktop.png' });
   await page.locator('.practice-back').click();
   await page.getByRole('heading', { level: 1, name: 'A practice of documentation.' }).waitFor();
   assert.equal(await page.locator('.practice-card').count(), 5);
@@ -66,6 +81,7 @@ test('home, constellation, curated index, case studies and navigation work', asy
   await page.screenshot({ path: 'test-results/work-desktop.png', fullPage: true });
   await page.getByRole('navigation', { name: 'Main navigation', exact: true }).getByRole('link', { name: 'About' }).click();
   await page.getByRole('heading', { name: 'Making room for memory.' }).waitFor();
+  await page.locator('.profile-portrait img').evaluate(image => image.decode());
   await page.getByRole('link', { name: 'Start a conversation' }).click();
   await page.getByRole('heading', { name: 'Continue the conversation.' }).waitFor();
   assert.equal(await page.getByRole('link', { name: 'My LinkedIn', exact: true }).getAttribute('href'), 'https://www.linkedin.com/in/kareemyah/');
@@ -77,7 +93,7 @@ test('home, constellation, curated index, case studies and navigation work', asy
 });
 
 test('mobile routes fit the viewport and reduced motion is respected', async () => {
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  const page = await newPage({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
   for (const route of ['/', '/work', '/practice/documentation', '/practice/curation', '/practice/artworks', '/work/lifta', '/work/a-place-remembered', '/about', '/contact']) {
     await page.goto(`${base}/#${route}`);
     await page.locator('h1').waitFor();
@@ -89,7 +105,6 @@ test('mobile routes fit the viewport and reduced motion is respected', async () 
       assert.equal(await page.getByRole('button', { name: 'Resume motion' }).getAttribute('aria-pressed'), 'true');
       await page.screenshot({ path: 'test-results/home-mobile.png', fullPage: true });
       await page.getByRole('button', {name:'Explore Lifta',exact:true}).click({force:true});
-      await page.getByRole('link', {name:'Explore Lifta',exact:true}).click();
       await page.getByRole('heading', { name: 'Lifta', exact: true }).waitFor();
     }
     if (route === '/work') await page.screenshot({ path: 'test-results/work-mobile.png', fullPage: true });
@@ -108,7 +123,7 @@ test('mobile routes fit the viewport and reduced motion is respected', async () 
 });
 
 test('keyboard navigation reaches content and conventional navigation is available', async () => {
-  const page = await browser.newPage();
+  const page = await newPage();
   await page.goto(`${base}/`);
   await page.keyboard.press('Tab');
   assert.equal(await page.locator(':focus').textContent(), 'Skip to content');
@@ -125,7 +140,7 @@ test('keyboard navigation reaches content and conventional navigation is availab
 });
 
 test('constellation camera zoom, drag, focus, reset and pause work in fallback', async () => {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+  const page = await newPage({ viewport: { width: 1440, height: 1000 } });
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (type, ...args) { return type.startsWith('webgl') ? null : original.call(this, type, ...args); };
@@ -151,23 +166,31 @@ test('constellation camera zoom, drag, focus, reset and pause work in fallback',
   await page.getByRole('button',{name:'Reset view'}).click();
   await page.waitForFunction(()=>Math.abs(Number(document.querySelector('.constellation-stage').dataset.yaw)-.08)<.01);
   await page.getByRole('button',{name:'Explore Lifta',exact:true}).click({force:true});
-  await page.getByRole('heading',{name:'Lifta',exact:true}).waitFor();
-  await page.waitForFunction(()=>Number(document.querySelector('.constellation-stage').dataset.distance)<32);
-  await page.screenshot({path:'test-results/constellation-focus.png'});
-  await page.getByRole('button',{name:'Close detail'}).click();
-  assert.equal(await page.locator('.node-story').isVisible(),false);
+  assert.equal(await stage.getAttribute('data-transition'),'flying');
+  assert.equal(await page.locator('.node-story').count(),0,'Node selection must fly directly, without a card');
+  await page.waitForFunction(()=>Number(document.querySelector('.constellation-stage')?.dataset.distance)<65);
+  await page.screenshot({path:'test-results/constellation-flight.png'});
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(()=>document.querySelector('.constellation-stage')?.dataset.transition==='idle');
   await page.waitForFunction(()=>Number(document.querySelector('.constellation-stage').dataset.distance)>85);
+  // Allow the cancelled flight's deadline to pass before checking its destination.
+  await page.waitForTimeout(1700);
+  assert.equal(await page.locator('.image-journey').count(),0,'Escape cancels pending navigation');
   await page.screenshot({path:'test-results/constellation-fallback.png'});
   await page.getByRole('button',{name:'Index',exact:true}).click();
   await page.getByRole('button',{name:'Constellation',exact:true}).click();
   await page.waitForFunction(()=>document.querySelector('.constellation-stage')?.dataset.ready==='true');
   assert.equal(await page.locator('canvas.network-canvas').count(),1);
+  await page.getByRole('button',{name:'Explore Lifta',exact:true}).click({force:true});
+  await page.getByRole('heading',{level:1,name:'Lifta',exact:true}).waitFor();
+  assert.equal(await page.locator('.image-journey').count(),1);
+  assert.equal(await page.locator('canvas.network-canvas, .cosmos-atmosphere').count(),0,'Departure disposes the universe');
   assert.deepEqual(errors,[]);
   await page.close();
 });
 
 test('touch pinch changes camera distance',async()=>{
-  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
+  const page=await newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true,reducedMotion:'reduce'});
   await page.goto(`${base}/`);
   await page.waitForFunction(()=>document.querySelector('.constellation-stage')?.dataset.ready==='true');
   const start=Number(await page.locator('.constellation-stage').getAttribute('data-distance'));
@@ -182,7 +205,7 @@ test('touch pinch changes camera distance',async()=>{
 test('WebGL renderer draws and recovers from context loss',async()=>{
   const gpuBrowser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   try {
-    const page=await gpuBrowser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
+    const page=await newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'},gpuBrowser);
     const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto(`${base}/`);await page.waitForFunction(()=>document.querySelector('.constellation-stage')?.dataset.ready==='true');
     assert.equal(await page.locator('.constellation-stage').getAttribute('data-renderer'),'webgl');
@@ -191,12 +214,20 @@ test('WebGL renderer draws and recovers from context loss',async()=>{
     await page.waitForFunction(()=>document.querySelector('.constellation-stage').dataset.renderer==='canvas-perspective');
     await page.getByRole('button',{name:'Zoom in',exact:true}).click();
     await page.waitForFunction(()=>Number(document.querySelector('.constellation-stage').dataset.distance)<70);
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.goto(`${base}/#/work/lifta`);
+    await page.waitForFunction(()=>document.querySelector('.image-journey')?.dataset.renderer==='webgl');
+    await page.evaluate(()=>document.querySelector('.journey-canvas canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+    await page.waitForFunction(()=>document.querySelector('.image-journey')?.dataset.renderer==='images');
+    await page.getByRole('button',{name:'Chapter 4: What the record holds',exact:true}).click();
+    await page.waitForFunction(()=>Number(document.querySelector('.journey-stage').dataset.progress)>2.95);
+    assert.ok(Number(await page.locator('.journey-frame').nth(3).evaluate(element=>getComputedStyle(element).opacity))>.9,'Context loss preserves the photographic journey');
     assert.deepEqual(errors,[]);
   } finally {await gpuBrowser.close();}
 });
 
 test('archival reconstruction uses the supplied film, supports scrubbing, and releases playback on navigation',async()=>{
-  const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
+  const page=await newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(`${base}/#/work/archival-reconstruction`);
   await page.getByRole('heading',{level:1,name:'Reconstructing absence.'}).waitFor();
@@ -224,7 +255,7 @@ test('archival reconstruction uses the supplied film, supports scrubbing, and re
 });
 
 test('archival reconstruction fits mobile and its particle treatment changes visually',async()=>{
-  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  const page=await newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
   await page.goto(`${base}/#/work/archival-reconstruction`);
   await page.getByRole('heading',{level:1,name:'Reconstructing absence.'}).waitFor();
   await page.getByRole('button',{name:'Particles',exact:true}).click();
@@ -252,7 +283,7 @@ test('archival reconstruction fits mobile and its particle treatment changes vis
 
 
 test('practice areas filter projects and grandmother testimony remains a distinct project', async () => {
-  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  const page = await newPage({ reducedMotion: 'reduce' });
   const projectLinks = () => page.locator('.practice-card-link, .practice-flagship > a').evaluateAll(links => links.map(link => link.getAttribute('href')).sort());
   await page.goto(`${base}/#/work`);
   await page.locator('.practice-shell').waitFor();
@@ -291,6 +322,11 @@ test('practice areas filter projects and grandmother testimony remains a distinc
     await page.goto(`${base}/#/work/${slug}`);
     await page.getByRole('heading', { level: 1, name: heading, exact: true }).waitFor();
     assert.ok(await page.locator('.practice-credits a').count());
+    const caseImages=page.locator('.practice-detail img');
+    assert.ok(await caseImages.count()>=2,`${slug} should show real project imagery`);
+    await decodeImages(caseImages);
+    assert.ok((await caseImages.evaluateAll(images=>images.map(image=>image.getAttribute('src')))).every(src=>src.startsWith(`${basePath}/media/projects/`)));
+
   }
   await page.goto(`${base}/#/memory`);
   await page.getByRole('heading', { level: 1, name: 'Reconstructing absence.' }).waitFor();
@@ -299,7 +335,7 @@ test('practice areas filter projects and grandmother testimony remains a distinc
 });
 
 test('unavailable canvas leaves the source film accessible', async () => {
-  const page = await browser.newPage();
+  const page = await newPage();
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.addInitScript(() => {
@@ -312,6 +348,123 @@ test('unavailable canvas leaves the source film accessible', async () => {
   assert.equal(await page.locator('.memory-video').isVisible(), true);
   assert.match(await page.locator('#memory-viewer-status').innerText(), /film remains available/);
   assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('Lifta travels through four decoded photographs with wheel and keyboard chapter controls', async () => {
+  const page=await newPage({viewport:{width:1440,height:1000}});
+  const errors=[],failed=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  page.on('response',response=>{if(response.status()>=400)failed.push(response.url());});
+  await page.goto(`${base}/#/work/lifta`);
+  await page.getByRole('heading',{level:1,name:'Lifta',exact:true}).waitFor();
+  const images=page.locator('.journey-frame img');
+  assert.equal(await images.count(),4);
+  const sourcePaths=await images.evaluateAll(nodes=>nodes.map(image=>image.getAttribute('src')));
+  assert.equal(new Set(sourcePaths).size,4,'Every photographic chapter has a distinct image');
+  assert.ok(sourcePaths.every(src=>src.startsWith(`${basePath}/media/lifta/`)));
+  for(const image of await images.all())await image.evaluate(img=>img.decode());
+  assert.ok((await images.evaluateAll(nodes=>nodes.map(image=>image.naturalWidth))).every(width=>width>=600));
+  await page.waitForFunction(()=>document.querySelector('.journey-stage')?.dataset.chapter==='1');
+  assert.equal(await page.locator('.image-journey').getAttribute('data-motion'),'spatial');
+  await page.mouse.move(1100,600);await page.mouse.wheel(0,950);
+  await page.waitForFunction(()=>Number(document.querySelector('.journey-stage').dataset.progress)>.3);
+  assert.ok(await page.evaluate(()=>scrollY>0),'Wheel input must retain native document scrolling');
+  const chapters=page.getByRole('navigation',{name:'Photographic chapters'}).getByRole('button');
+  await chapters.nth(3).focus();await page.keyboard.press('Enter');
+  await page.waitForFunction(()=>Number(document.querySelector('.journey-stage').dataset.progress)>2.95);
+  assert.equal(await chapters.nth(3).getAttribute('aria-current'),'step');
+  assert.match(await page.locator('.journey-caption').innerText(),/What the record holds/);
+  await page.locator('.journey-stage').screenshot({path:'test-results/lifta-fourth-chapter.png'});
+  await chapters.first().click();
+  await page.waitForFunction(()=>Number(document.querySelector('.journey-stage').dataset.progress)<.05);
+  await page.locator('.journey-stage').screenshot({path:'test-results/lifta-first-chapter.png'});
+  await page.getByRole('button',{name:'Read the project'}).click();
+  assert.equal(await page.locator(':focus').getAttribute('id'),'lifta-record');
+  await page.getByRole('heading',{name:'The record of a place.'}).waitFor();
+  await page.locator('.practice-back').click();
+  await page.getByRole('heading',{name:'A practice of documentation.'}).waitFor();
+  assert.equal(await page.locator('.image-journey, .journey-canvas canvas').count(),0);
+  assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);await page.close();
+});
+
+test('Lifta supports native touch scrolling and static reduced-motion photographs at 320px', async () => {
+  const page=await newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  await page.goto(`${base}/#/work/lifta`);
+  await page.waitForFunction(()=>document.querySelector('.journey-stage')?.dataset.chapter==='1');
+  const session=await page.context().newCDPSession(page);
+  // Dispatch a real swipe sequence: Chromium's synthetic scroll gesture can emit
+  // pointer moves without invoking native scrolling in headless mobile mode.
+  await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:200,y:620,id:1}]});
+  for(let y=590;y>=200;y-=30){
+    await page.waitForTimeout(35);
+    await session.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:200,y,id:1}]});
+  }
+  await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await page.waitForFunction(()=>Number(document.querySelector('.journey-stage').dataset.progress)>.25);
+  assert.ok(await page.evaluate(()=>scrollY>0));
+  await page.screenshot({path:'test-results/lifta-touch.png'});
+  await page.setViewportSize({width:390,height:568});
+  await page.waitForFunction(()=>document.querySelector('.image-journey')?.dataset.motion==='compact');
+  assert.equal(await page.locator('.journey-stage').evaluate(element=>getComputedStyle(element).position),'relative','Short viewports must not clip a sticky stage');
+  assert.ok(await page.locator('h1').evaluate(heading=>heading.getBoundingClientRect().top<document.querySelector('.journey-frame').getBoundingClientRect().top),'Title precedes the compact photo sequence');
+  await page.close();
+  const reduced=await newPage({viewport:{width:320,height:740},reducedMotion:'reduce'});
+  await reduced.goto(`${base}/#/work/lifta`);
+  await reduced.locator('.journey-reduced').waitFor();
+  assert.equal(await reduced.locator('.journey-frame').count(),4);
+  await decodeImages(reduced.locator('.journey-frame img'));
+  for(const figure of await reduced.locator('.journey-frame').all()){
+    const style=await figure.evaluate(element=>({position:getComputedStyle(element).position,opacity:getComputedStyle(element).opacity,transform:getComputedStyle(element).transform}));
+    assert.equal(style.position,'relative');assert.equal(style.opacity,'1');assert.equal(style.transform,'none');
+  }
+  assert.equal(await reduced.locator('.journey-canvas canvas').count(),0,'Reduced motion does not initialise a spatial camera');
+  assert.ok(await reduced.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await reduced.screenshot({path:'test-results/lifta-reduced-mobile.png',fullPage:true});
+  await reduced.close();
+});
+
+test('sound begins only after entry and remains controllable across navigation', async () => {
+  const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
+  const errors=[];page.on('pageerror',error=>errors.push(error.message));
+  await page.goto(`${base}/`);
+  const sound=page.locator('.soundscape-root');
+  await page.getByRole('dialog').waitFor();
+  assert.equal(await sound.getAttribute('data-context'),'uninitialized');
+  assert.equal(await sound.getAttribute('data-state'),'quiet');
+  await page.screenshot({path:'test-results/sound-entrance.png'});
+  await page.getByRole('button',{name:'Enter with sound',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('.soundscape-root').dataset.state==='playing');
+  assert.equal(await sound.getAttribute('data-context'),'running');
+  assert.equal(await page.getByRole('dialog').isVisible(),false);
+  await page.getByRole('navigation',{name:'Main navigation',exact:true}).getByRole('link',{name:/^Work/}).click();
+  await page.getByRole('heading',{name:'A practice of documentation.'}).waitFor();
+  assert.equal(await sound.getAttribute('data-state'),'playing','Route changes retain the enabled soundscape');
+  await page.getByRole('button',{name:'Sound volume',exact:true}).click();
+  const volume=page.getByRole('slider',{name:'Volume',exact:true});
+  await volume.press('Home');await volume.press('ArrowRight');
+  assert.equal(await volume.inputValue(),'1');
+  assert.equal(await page.locator('.soundscape-volume-label output').textContent(),'1%');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.soundscape-volume-panel').isVisible(),false);
+  await page.getByRole('button',{name:'Sound on',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('.soundscape-root').dataset.context==='suspended');
+  assert.equal(await sound.getAttribute('data-state'),'quiet');
+  await page.getByRole('button',{name:'Sound off',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('.soundscape-root').dataset.state==='playing');
+  assert.deepEqual(errors,[]);await page.close();
+});
+
+test('quiet entry opens the portfolio without creating an audio context', async () => {
+  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+  await page.goto(`${base}/`);
+  await page.getByRole('button',{name:'Enter quietly',exact:true}).click();
+  assert.equal(await page.getByRole('dialog').isVisible(),false);
+  assert.equal(await page.locator('.soundscape-root').getAttribute('data-context'),'uninitialized');
+  await page.getByRole('navigation',{name:'Main navigation',exact:true}).getByRole('link',{name:/^Work/}).click();
+  await page.getByRole('heading',{name:'A practice of documentation.'}).waitFor();
+  assert.equal(await page.locator('.soundscape-root').getAttribute('data-context'),'uninitialized');
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.close();
 });
 

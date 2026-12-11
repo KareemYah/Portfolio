@@ -1,0 +1,123 @@
+{
+  "review_date": "2026-12-11",
+  "project": "Lifta",
+  "selection_summary": "Four distinct photographic views from three official OpenVL assets: two original photographs and two states of one animated photographic comparison. The comparison views are not separate independent sources.",
+  "source_page": "https://story.open-vl.com/",
+  "source_page_snapshot": "/workspace/media-review/openvl-story-source.html",
+  "source_page_sha256": "336cb4cd5f82461afd0574e700bad5e32240def6e4c84967ddee59d41d8cf36d",
+  "reuse_context": "Selected at the portfolio owner’s request; the owner is OpenVL co-founder. Credit the official OpenVL presentation. A blanket public reuse license or individual photographer credit was not displayed in the reviewed source; none is asserted here.",
+  "review": "Original photographs and both animation frames visually inspected. Comparison frame 0 shows a standing facade; frame 1 shows partial collapse. Dates and the cause of collapse are not established.",
+  "limits": [
+    "No 3D model or scan was downloaded or extracted.",
+    "The take-1 reconstruction film is not used as Lifta imagery.",
+    "Two comparison images are only 800 by 451 pixels; avoid claiming high-resolution capture or excessive enlargement.",
+    "The local Windows D: folders remain inaccessible. Only take-1.mp4 and Pasted text.txt are in the attachments directory.",
+    "Recreation.zip is absent from the workspace and its known Sediment download exceeds the unchanged 32 MiB tool limit; no bypass or repeated transfer attempted."
+  ],
+  "assets": [
+    {
+      "id": "lifta-landscape",
+      "path": "public/media/lifta/lifta-landscape.webp",
+      "width": 1500,
+      "height": 2000,
+      "bytes": 1191724,
+      "sha256": "25f44beadc86868805e8cf20a2aa2089bf16f88dc18344acdcb7e89761cbf650",
+      "caption": "Stone houses among the terraces and vegetation of Lifta.",
+      "alt": "Stone houses among the terraces and vegetation of Lifta.",
+      "source_page": "https://story.open-vl.com/",
+      "source_section": "v2-01",
+      "source_asset_key": "assets/pitch-deck/source-004.jpg",
+      "source_url": "https://story.open-vl.com/assets/8f217054396c6daf2a33438e.jpg",
+      "source_alt": "Stone houses and vegetation at Lifta",
+      "source_sha256": "8f217054396c6daf2a33438ef90d6794157091e035136e5fcd07f5c090337178",
+      "source_original_local_path": "/workspace/media-review/lifta-originals/source-004-landscape.jpg",
+      "derivation": {
+        "operation": "WebP encoding at unchanged dimensions; no crop, retouching, enhancement, or generated imagery",
+        "quality": 91,
+        "animation_frame_index": null
+      },
+      "capture_date": "not supplied by reviewed source",
+      "photographer": "not named in reviewed source",
+      "credit": "OpenVL — official project presentation",
+      "relationship_to_project": "Explicitly identified as Lifta by the official presentation caption/alt text"
+    },
+    {
+      "id": "lifta-scanning",
+      "path": "public/media/lifta/lifta-scanning.webp",
+      "width": 1200,
+      "height": 1600,
+      "bytes": 616060,
+      "sha256": "ae9a286707680b3266ec05c9f02b01bd7f295b7a45307c02e7ff1e176cac22aa",
+      "caption": "A laser scanner beside surviving stone architecture in Lifta.",
+      "alt": "A laser scanner beside surviving stone architecture in Lifta.",
+      "source_page": "https://story.open-vl.com/",
+      "source_section": "appendix-03",
+      "source_asset_key": "assets/pitch-deck/source-003.jpg",
+      "source_url": "https://story.open-vl.com/assets/fe7d35cd7f83c659b95dfea4.jpg",
+      "source_alt": "Laser scanning among the surviving stone buildings of Lifta",
+      "source_sha256": "fe7d35cd7f83c659b95dfea436c41a0e7fa7a85d5a41452c8690d6b8748ef95b",
+      "source_original_local_path": "/workspace/media-review/lifta-originals/source-003-scanning.jpg",
+      "derivation": {
+        "operation": "WebP encoding at unchanged dimensions; no crop, retouching, enhancement, or generated imagery",
+        "quality": 91,
+        "animation_frame_index": null
+      },
+      "capture_date": "not supplied by reviewed source",
+      "photographer": "not named in reviewed source",
+      "credit": "OpenVL — official project presentation",
+      "relationship_to_project": "Explicitly identified as Lifta by the official presentation caption/alt text"
+    },
+    {
+      "id": "lifta-facade-standing",
+      "path": "public/media/lifta/lifta-facade-standing.webp",
+      "width": 800,
+      "height": 451,
+      "bytes": 90188,
+      "sha256": "e8113fec940a0bdf99288e29811da847be2e68bd3271db8eb796cdd0dbc73820",
+      "caption": "The standing facade, from OpenVL’s photographic comparison of Lifta.",
+      "alt": "The standing facade, from OpenVL’s photographic comparison of Lifta.",
+      "source_page": "https://story.open-vl.com/",
+      "source_section": "v2-03",
+      "source_asset_key": "assets/user/substack/lifta-comparison.webp",
+      "source_url": "https://story.open-vl.com/assets/bc09d25383d7dc87535afefd.webp",
+      "source_alt": "Animated Lifta comparison showing a standing facade and its later loss",
+      "source_sha256": "bc09d25383d7dc87535afefd728b5151e65774743d09e933ce0db14db3cd22e4",
+      "source_original_local_path": "/workspace/media-review/lifta-originals/lifta-comparison.webp",
+      "derivation": {
+        "operation": "WebP encoding at unchanged dimensions; no crop, retouching, enhancement, or generated imagery",
+        "quality": 91,
+        "animation_frame_index": 0
+      },
+      "capture_date": "not supplied by reviewed source",
+      "photographer": "not named in reviewed source",
+      "credit": "OpenVL — official project presentation",
+      "relationship_to_project": "Explicitly identified as Lifta by the official presentation caption/alt text"
+    },
+    {
+      "id": "lifta-facade-loss",
+      "path": "public/media/lifta/lifta-facade-loss.webp",
+      "width": 800,
+      "height": 451,
+      "bytes": 114220,
+      "sha256": "3421bb9253a22de716492385df2c196986e6d4a7d1e634b66d57bffebe2abe15",
+      "caption": "The same facade after partial collapse, from OpenVL’s photographic comparison of Lifta.",
+      "alt": "The same facade after partial collapse, from OpenVL’s photographic comparison of Lifta.",
+      "source_page": "https://story.open-vl.com/",
+      "source_section": "v2-03",
+      "source_asset_key": "assets/user/substack/lifta-comparison.webp",
+      "source_url": "https://story.open-vl.com/assets/bc09d25383d7dc87535afefd.webp",
+      "source_alt": "Animated Lifta comparison showing a standing facade and its later loss",
+      "source_sha256": "bc09d25383d7dc87535afefd728b5151e65774743d09e933ce0db14db3cd22e4",
+      "source_original_local_path": "/workspace/media-review/lifta-originals/lifta-comparison.webp",
+      "derivation": {
+        "operation": "WebP encoding at unchanged dimensions; no crop, retouching, enhancement, or generated imagery",
+        "quality": 91,
+        "animation_frame_index": 1
+      },
+      "capture_date": "not supplied by reviewed source",
+      "photographer": "not named in reviewed source",
+      "credit": "OpenVL — official project presentation",
+      "relationship_to_project": "Explicitly identified as Lifta by the official presentation caption/alt text"
+    }
+  ]
+}

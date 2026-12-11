@@ -8,6 +8,8 @@ import './style.css';
 import './constellation.css';
 import { mountConstellation } from './constellation.js';
 import { mountMemory } from './memory.js';
+import { mountImageJourney } from './journey.js';
+import { mountSoundscape } from './soundscape.js';
 import { profile, projects, practiceAreas } from './content.js';
 import { renderPracticeIndex, renderCuratedProject } from './practice.js';
 
@@ -39,7 +41,6 @@ function renderHome() {
   main.innerHTML = `<section class="cosmos-page"><div class="cosmos-title"><p class="eyebrow">THE UNIVERSE OF ${escape(profile.name).toUpperCase()}</p><h1>${escape(profile.title)}</h1><p>Digital documentation.<br>Places, evidence, memory.</p></div>
     <div class="cosmos-switch"><span class="cosmos-live"><i></i> A MIND IN MOTION</span><div class="view-toggle" role="group" aria-label="Explore view"><button data-view="map" aria-pressed="${view==='map'}">Constellation</button><button data-view="list" aria-pressed="${view==='list'}">Index</button></div></div>
     <div id="explorer"></div>
-    <aside class="node-story" hidden aria-labelledby="node-story-title"></aside>
     <div class="cosmos-bottom"><div class="cosmos-instruction"><span class="gesture-icon">↔</span><span>DRAG TO ORBIT <i>·</i> SCROLL TO EXPLORE<br><small>Tap a star to follow its story.</small></span></div><div class="cosmos-controls"><button class="motion-toggle" aria-pressed="false">Pause motion</button><div class="zoom-controls"><button aria-label="Zoom out">−</button><button aria-label="Reset view" title="Reset view">⌖</button><button aria-label="Zoom in">+</button></div></div></div>
     <div class="cosmos-coordinate" aria-hidden="true">K—01 / CONNECTED THOUGHTS</div></section>`;
   document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>{
@@ -52,9 +53,9 @@ function renderHome() {
 
 function renderExplorer() {
   stopScene();stopScene=()=>{};
-  const explorer=document.querySelector('#explorer'),story=document.querySelector('.node-story');
+  const explorer=document.querySelector('#explorer');
   const cosmos=document.querySelector('.cosmos-page');
-  story.hidden=true;cosmos.classList.remove('has-selection');cosmos.classList.toggle('index-active',view==='list');
+  cosmos.classList.remove('has-selection');cosmos.classList.toggle('index-active',view==='list');
   if(view==='list'){
     explorer.innerHTML=`<div class="universe-index"><p>Three ways into the practice.</p>${practiceAreas.map((area,i)=>`<a href="#/practice/${area.id}"><span>0${i+1}</span><strong>${escape(area.shortTitle)}</strong><small>Practice area</small><b>${arrow}</b></a>`).join('')}<p class="index-section-label">Selected projects</p>${projects.map(p=>`<a href="#/work/${p.slug}"><span>${p.number}</span><strong>${escape(p.title)}</strong><small>${escape(practiceAreas.find(a=>a.id===p.area).shortTitle)}</small><b>${arrow}</b></a>`).join('')}<a href="#/about"><span>—</span><strong>Behind the work</strong><small>About Karim</small><b>${arrow}</b></a></div>`;
     return;
@@ -69,12 +70,7 @@ function renderExplorer() {
   ];
   const host=explorer.querySelector('.constellation-stage');
   const controller=mountConstellation(host,items,{
-    onSelect(item){
-      cosmos.classList.add('has-selection');story.hidden=false;
-      story.innerHTML=`<button class="close-story" aria-label="Close detail">×</button><p class="eyebrow">${escape(item.category)}${item.sample?' / SAMPLE PROJECT':''}</p><h2 id="node-story-title">${escape(item.title)}</h2><p>${escape(item.description)}</p><a href="${item.href}" class="story-link">${escape(item.cta)} ${arrow}</a><button class="back-universe">← Back to the universe</button>`;
-      story.querySelector('.close-story').onclick=()=>controller.reset();story.querySelector('.back-universe').onclick=()=>controller.reset();
-    },
-    onReset(){story.hidden=true;cosmos.classList.remove('has-selection');},
+    onNavigate(item){ location.hash=item.href; },
   });
   const motion=document.querySelector('.motion-toggle');
   function syncMotion(){motion.textContent=controller.paused?'Resume motion':'Pause motion';motion.setAttribute('aria-pressed',controller.paused);}
@@ -87,7 +83,7 @@ function renderExplorer() {
 }
 
 function renderAbout() {
-  main.innerHTML=`<section class="page-shell about-page"><div class="page-kicker"><span>BEHIND THE WORK</span><span>A LITTLE ABOUT ME</span></div>${title('Heading / About', 'Making room<br>for <em>memory.</em>')}<div class="about-grid">${profile.portrait && safeUrl(profile.portrait) ? `<img class="portrait-photo" src="${safeUrl(profile.portrait)}" alt="Portrait of ${escape(profile.name)}">` : `<div class="portrait-art" role="img" aria-label="Typographic monogram for Karim Yehia"><span>${escape(profile.wordmark.charAt(0))}.</span><small>DOCUMENTATION AS CULTURAL RESPONSIBILITY</small></div>`}<div class="about-copy"><p class="eyebrow">HELLO, I’M ${escape(profile.name).toUpperCase()}.</p><h2>Building an infrastructure<br>for memory.</h2><p>${escape(profile.bio)}</p><p>${escape(profile.philosophy)}</p><p class="content-note"><a href="${safeUrl(profile.interview)}" target="_blank" rel="noopener noreferrer">Read my Rijksmuseum interview ${arrow}</a></p><a class="solid-link" href="#/contact">Start a conversation ${arrow}</a></div></div><div class="principles"><p class="eyebrow">A FEW THINGS I BELIEVE IN</p>${[['Document with care.','Keep the evidence, its origins, and the limits of interpretation visible.'],['Create access.','Let people encounter places through archives, digital models, and immersive experiences.'],['Keep memory present.','Connect places, people, and inherited stories through work that can support future preservation.']].map(([h,p],i)=>`<div><span>0${i+1}</span><h3>${h}</h3><p>${p}</p></div>`).join('')}</div></section>`;
+  main.innerHTML=`<section class="page-shell about-page"><div class="page-kicker"><span>BEHIND THE WORK</span><span>A LITTLE ABOUT ME</span></div>${title('Heading / About', 'Making room<br>for <em>memory.</em>')}<div class="about-grid">${profile.portrait && safeUrl(profile.portrait) ? `<figure class="profile-portrait"><img class="portrait-photo" src="${safeUrl(profile.portrait)}" alt="Portrait of ${escape(profile.name)}"><figcaption>${escape(profile.name)} <span>Image: <a href="https://story.open-vl.com/" target="_blank" rel="noopener noreferrer">OpenVL</a></span></figcaption></figure>` : `<div class="portrait-art" role="img" aria-label="Typographic monogram for Karim Yehia"><span>${escape(profile.wordmark.charAt(0))}.</span><small>DOCUMENTATION AS CULTURAL RESPONSIBILITY</small></div>`}<div class="about-copy"><p class="eyebrow">HELLO, I’M ${escape(profile.name).toUpperCase()}.</p><h2>Building an infrastructure<br>for memory.</h2><p>${escape(profile.bio)}</p><p>${escape(profile.philosophy)}</p><p class="content-note"><a href="${safeUrl(profile.interview)}" target="_blank" rel="noopener noreferrer">Read my Rijksmuseum interview ${arrow}</a></p><a class="solid-link" href="#/contact">Start a conversation ${arrow}</a></div></div><div class="principles"><p class="eyebrow">A FEW THINGS I BELIEVE IN</p>${[['Document with care.','Keep the evidence, its origins, and the limits of interpretation visible.'],['Create access.','Let people encounter places through archives, digital models, and immersive experiences.'],['Keep memory present.','Connect places, people, and inherited stories through work that can support future preservation.']].map(([h,p],i)=>`<div><span>0${i+1}</span><h3>${h}</h3><p>${p}</p></div>`).join('')}</div></section>`;
 }
 
 function renderContact() {
@@ -107,9 +103,10 @@ function render() {
   if(home)renderHome();
   else if(route==='/work'){stopScene=renderPracticeIndex(main)||(()=>{});pageTitle='Selected work';document.body.classList.add('theme-practice');}
   else if(route.startsWith('/practice/') && practiceAreas.some(a=>route===`/practice/${a.id}`)){const area=practiceAreas.find(a=>route===`/practice/${a.id}`);stopScene=renderPracticeIndex(main,area.id)||(()=>{});pageTitle=area.title;document.body.classList.add('theme-practice');}
+  else if(route==='/work/lifta'){stopScene=mountImageJourney(main,projects.find(p=>p.slug==='lifta'));pageTitle='Lifta';document.body.classList.add('theme-journey');}
   else if(route==='/memory' || route==='/work/archival-reconstruction'){stopScene=mountMemory(main);pageTitle='Reconstructing absence';document.body.classList.add('theme-memory');}
-  else if(route==='/about'){renderAbout();pageTitle='About';}
-  else if(route==='/contact'){renderContact();pageTitle='Contact';}
+  else if(route==='/about'){renderAbout();pageTitle='About';document.body.classList.add('theme-editorial');}
+  else if(route==='/contact'){renderContact();pageTitle='Contact';document.body.classList.add('theme-editorial');}
   else {const project=projects.find(p=>route===`/work/${p.slug}`);if(project){stopScene=renderCuratedProject(main,project)||(()=>{});pageTitle=project.title;document.body.classList.add('theme-practice');}else{main.innerHTML=`<section class="page-shell not-found"><p class="eyebrow">404 / A LITTLE OFF COURSE</p><h1>This idea hasn’t<br>landed yet.</h1><a class="solid-link" href="#/">Back to my universe ${arrow}</a></section>`;pageTitle='Page not found';}}
   document.title=`${profile.name} — ${pageTitle}`;
   window.scrollTo(0,0);updateSizes();
@@ -118,3 +115,4 @@ document.querySelector('.skip-link').addEventListener('click', (event) => { even
 window.addEventListener('hashchange',()=>{if(location.hash==='#main'){main.focus();return;}render();main.focus({preventScroll:true});});
 window.addEventListener('resize',updateSizes);
 render();
+mountSoundscape();

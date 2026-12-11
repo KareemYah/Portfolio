@@ -6,7 +6,7 @@ export const profile = {
   bio: 'I’m a curator, researcher, and co-founder of OpenVL with Adam Gera. My practice connects the documentation of Palestinian architectural heritage with research, public access, and the ways people encounter cultural material.',
   philosophy: 'Documentation is a form of cultural responsibility. A digital record can become evidence, a reconstruction, an exhibition, or an encounter with a place remembered. Each form asks what we preserve, how we interpret it, and who can access it.',
   interview: 'https://2and3dmagazine.rijksmuseum.nl/2026/2and3d-photography-2026#Karim-Yehia',
-  portrait: '', email: '',
+  portrait: `${import.meta.env.BASE_URL}media/profile/karim-yehia-openvl.jpg`, email: '',
   links: [
     {label:'My LinkedIn',url:'https://www.linkedin.com/in/kareemyah/'},
     {label:'OpenVL',url:'https://www.open-vl.com/'},
@@ -23,10 +23,18 @@ export const practiceAreas = [
 const story = {label:'OpenVL — project narrative & credits',url:'https://story.open-vl.com/'};
 const interview = {label:'Rijksmuseum — interview with Karim Yehia',url:profile.interview};
 const openvlRole = 'Co-founder of OpenVL with Adam Gera. The project methods and outputs presented here are credited to OpenVL and its collaborators.';
+const mediaPath = name => `${import.meta.env.BASE_URL}media/${name}`;
 
 export const projects = [
   {
     slug:'lifta',number:'01',title:'Lifta',area:'documentation',kind:'case',statusLabel:'Flagship project',
+    cover:mediaPath('lifta/lifta-landscape.webp'),coverAlt:'Stone houses among the terraces and vegetation of Lifta',
+    journey:[
+      {src:mediaPath('lifta/lifta-landscape.webp'),title:'A place that remains',alt:'Stone houses among the terraces and vegetation of Lifta',caption:'Stone, terraces, and vegetation. A surviving place, recorded in OpenVL’s field imagery.'},
+      {src:mediaPath('lifta/lifta-scanning.webp'),title:'The act of recording',alt:'A laser scanner beside surviving stone architecture in Lifta',caption:'Laser scanning among the stone buildings. Looking closely becomes a way of preserving a record.'},
+      {src:mediaPath('lifta/lifta-facade-standing.webp'),title:'A facade, held in time',alt:'The standing Lifta facade from OpenVL’s photographic comparison',caption:'The standing facade in OpenVL’s photographic comparison. The capture date is not supplied.'},
+      {src:mediaPath('lifta/lifta-facade-loss.webp'),title:'What the record holds',alt:'The same Lifta facade after partial collapse, from the same photographic comparison',caption:'The second state of that same comparison: a partially collapsed facade. A record can outlast what it records.'},
+    ],
     summary:'A record of architecture that remains. Spatial documentation becomes an invitation to look, study, and preserve.',
     context:'Lifta, Jerusalem, was an early site in OpenVL’s development of a documentation workflow. The initiative’s account describes recording 300 m² using LiDAR and aerial photogrammetry.',
     contribution:openvlRole,
@@ -54,6 +62,8 @@ export const projects = [
   },
   {
     slug:'visualising-saffuriya',number:'03',title:'Visualising Saffuriya',area:'curation',kind:'case',
+    cover:mediaPath('projects/saffuriya-conversation.webp'),coverAlt:'Visitors encountering historical imagery in the Visualising Saffuriya exhibition',
+    gallery:[{src:mediaPath('projects/saffuriya-conversation.webp'),alt:'Visitors discussing an annotated historical photograph of Saffuriya',caption:'Source imagery becomes a public encounter. Visualising Saffuriya — OpenVL.'},{src:mediaPath('projects/saffuriya-gallery.webp'),alt:'Visitors among archival displays in the vaulted Belqees Gallery',caption:'Belqees Gallery, Nazareth. Exhibition presented 23 May–25 July 2026. Images: OpenVL’s official presentation.'}],
     summary:'Research carried through a village reconstruction, a physical model, a publication, and an exhibition.',
     context:'People from Saffuriya approached OpenVL to research and reconstruct their village. The official account describes two years of architectural research drawing on historical maps, photographs, documents, and recorded memories.',
     contribution:openvlRole,
@@ -69,6 +79,8 @@ export const projects = [
   },
   {
     slug:'sheikh-mwanis',number:'04',title:'Sheikh Mwanis',area:'curation',kind:'case',
+    cover:mediaPath('projects/sheikh-mwanis-jaffa.webp'),coverAlt:'Architectural models and source photographs at the Sheikh Mwanis exhibition in Jaffa',
+    gallery:[{src:mediaPath('projects/sheikh-mwanis-jaffa.webp'),alt:'Detailed architectural models displayed beside source photographs in Jaffa',caption:'Beit Barakat, Jaffa · February 2025. Architectural models in dialogue with source imagery.'},{src:mediaPath('projects/sheikh-mwanis-taybe.webp'),alt:'Models, archival displays and a projected reconstruction at Tishreen Gallery',caption:'Tishreen Gallery, Taybe · October 2024. Images: OpenVL’s official presentation.'}],
     summary:'When architecture can no longer be scanned, scattered records and lived memories become a starting point.',
     context:'OpenVL describes Sheikh Mwanis as a reconstruction project for vanished architecture. Historical evidence and people’s memories expanded the initiative’s work beyond recording standing buildings.',
     contribution:openvlRole,
@@ -84,6 +96,8 @@ export const projects = [
   },
   {
     slug:'frameless-london',number:'05',title:'Palestinian places at FRAMELESS',area:'curation',kind:'case',
+    cover:mediaPath('projects/frameless-church.webp'),coverAlt:'A church interior projected around seated guests at FRAMELESS in London',
+    gallery:[{src:mediaPath('projects/frameless-church.webp'),alt:'A projected church interior surrounding guests at the FRAMELESS gala',caption:'An encounter at the scale of a room. FRAMELESS, London · 8 May 2025.'},{src:mediaPath('projects/frameless-architecture.webp'),alt:'Guests surrounded by a full-height projection of Palestinian stone architecture',caption:'Asfari Foundation gala, in collaboration with the Palestinian Museum. Images: OpenVL’s official presentation.'}],
     summary:'An archive at the scale of a room. 360° documentation created an immersive encounter with Palestinian heritage sites.',
     context:'On 8 May 2025, 360° documentation of ten heritage sites surrounded guests at FRAMELESS in London. OpenVL’s project narrative identifies the event as the Asfari Foundation fundraising gala, in collaboration with the Palestinian Museum.',
     contribution:openvlRole,

@@ -44,7 +44,7 @@ export function createNetwork(items) {
   return {points,edges,groups,stars};
 }
 
-export function mountConstellation(host, items, {onSelect, onReset} = {}) {
+export function mountConstellation(host, items, {onSelect, onReset, onNavigate} = {}) {
   const model=createNetwork(items);
   const scene=new THREE.Scene();
   const camera=new THREE.PerspectiveCamera(50,1,.1,500);
@@ -90,6 +90,16 @@ export function mountConstellation(host, items, {onSelect, onReset} = {}) {
   canvas.className='network-canvas';canvas.setAttribute('aria-hidden','true');host.append(canvas);
   host.dataset.renderer=fallback?'canvas-perspective':'webgl';
   host.dataset.nodes=model.points.length;
+  host.dataset.transition='idle';
+  const atmosphere=document.createElement('canvas');atmosphere.className='cosmos-atmosphere';atmosphere.setAttribute('aria-hidden','true');host.append(atmosphere);
+  const atmosphereContext=atmosphere.getContext('2d');
+  const nebula=document.createElement('div');nebula.className='cosmos-nebula';nebula.setAttribute('aria-hidden','true');host.prepend(nebula);
+  const arrival=document.createElement('div');arrival.className='cosmos-arrival';arrival.setAttribute('aria-hidden','true');host.append(arrival);
+  const flightCaption=document.createElement('p');flightCaption.className='cosmos-flight-caption';flightCaption.setAttribute('role','status');host.append(flightCaption);
+  const previousStars=model.stars.map(()=>new THREE.Vector3(10,10,10));
+  const meteorCycles=[{offset:.8,period:13.4,duration:1.2,x:.1,y:.15,dx:.30,dy:.19},{offset:7.4,period:13.4,duration:1.05,x:.68,y:.10,dx:.23,dy:.17}];
+  let flight=null,flightProgress=0,arrived=false;
+  host.dataset.meteors='0';
   const labels=document.createElement('div');labels.className='network-labels';host.append(labels);
   model.groups.forEach((group,i)=>{
     const button=document.createElement('button');button.className=`network-node ${i===0?'network-core':''}`;
@@ -111,30 +121,45 @@ export function mountConstellation(host, items, {onSelect, onReset} = {}) {
   const pointers=new Map();let dragDistance=0,lastPinch=0;
   const abort=new AbortController();const signal=abort.signal;
   const overviewDistance=()=>aspect<.8?145:aspect<1.2?110:86;
-  const zoom=(factor)=>{targetDistance=clamp(targetDistance*factor,16,180);lastInput=performance.now();};
+  const zoom=(factor)=>{if(flight)return;targetDistance=clamp(targetDistance*factor,16,180);lastInput=performance.now();};
+  function cancelFlight() {
+    flight=null;flightProgress=0;arrived=false;host.dataset.transition='idle';host.classList.remove('is-flying','has-arrived');
+    host.style.setProperty('--arrival','0');flightCaption.textContent='';camera.fov=50;camera.updateProjectionMatrix();
+  }
   function reset() {
+    cancelFlight();
     selected=-1;desiredLook.set(0,0,0);targetDistance=overviewDistance();targetYaw=.08;targetPitch=.12;velocityX=velocityY=0;
     host.dataset.selected='';host.classList.remove('node-selected');
     model.groups.forEach(g=>g.button.setAttribute('aria-pressed','false'));onReset?.();
   }
   function focus(index) {
+    if(flight||disposed||!model.groups[index])return;
     selected=index;targetDistance=aspect<.8?48:30;
     desiredLook.copy(points[model.groups[index].index]).applyMatrix4(root.matrixWorld);
     velocityX=velocityY=0;lastInput=performance.now();
     host.dataset.selected=String(index);host.classList.add('node-selected');
     model.groups.forEach((g,i)=>g.button.setAttribute('aria-pressed',String(i===index)));
-    onSelect?.(model.groups[index].item);
+    if(onNavigate){
+      const destination=desiredLook.clone();
+      const direction=camera.position.clone().sub(look).normalize();
+      const side=new THREE.Vector3().crossVectors(direction,camera.up).normalize();
+      flight={item:model.groups[index].item,elapsed:0,duration:media.matches?.12:1.6,start:camera.position.clone(),startLook:look.clone(),destination,end:destination.clone().addScaledVector(direction,5.5),side,arc:Math.min(5,distance*.06)};
+      arrived=false;flightProgress=0;host.dataset.transition='flying';host.classList.add('is-flying');
+      flightCaption.textContent=`Entering ${model.groups[index].item.title}`;
+      pointers.clear();host.classList.remove('is-dragging');
+    } else onSelect?.(model.groups[index].item);
   }
   function resize() {
     const rect=host.getBoundingClientRect();width=rect.width;height=rect.height;aspect=width/Math.max(height,1);
     camera.aspect=aspect;camera.updateProjectionMatrix();
-    const dpr=Math.min(devicePixelRatio,2);
+    const dpr=Math.min(devicePixelRatio,width<760?1.5:2);
     if(renderer){renderer.setPixelRatio(dpr);renderer.setSize(width,height,false);material.uniforms.pixelRatio.value=dpr;}
     else{canvas.width=width*dpr;canvas.height=height*dpr;ctx?.setTransform(dpr,0,0,dpr,0,0);}
+    atmosphere.width=width*dpr;atmosphere.height=height*dpr;atmosphereContext?.setTransform(dpr,0,0,dpr,0,0);
     if(selected<0)targetDistance=overviewDistance();
   }
   function pointerDown(e) {
-    if(e.button>0)return;
+    if(e.button>0||flight)return;
     if(!e.target.closest('button'))host.focus({preventScroll:true});
     pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});(e.target.closest('button') || host).setPointerCapture(e.pointerId);if(pointers.size===1)dragDistance=0;velocityX=velocityY=0;lastInput=performance.now();host.classList.add('is-dragging');
     if(pointers.size===2){const [a,b]=[...pointers.values()];lastPinch=Math.hypot(a.x-b.x,a.y-b.y);}
@@ -148,16 +173,18 @@ export function mountConstellation(host, items, {onSelect, onReset} = {}) {
     targetYaw+=velocityX;targetPitch=clamp(targetPitch+velocityY,-1.15,1.15);
   }
   function pointerUp(e) {pointers.delete(e.pointerId);lastPinch=0;if(!pointers.size){host.classList.remove('is-dragging');if(dragDistance<5&&selected>=0&&!e.target.closest('button'))reset();}if(host.hasPointerCapture(e.pointerId))host.releasePointerCapture(e.pointerId);}
+  document.addEventListener('visibilitychange',()=>{lastTime=0;},{signal});
   host.addEventListener('pointerdown',pointerDown,{signal});host.addEventListener('pointermove',pointerMove,{signal});host.addEventListener('pointerup',pointerUp,{signal});host.addEventListener('pointercancel',pointerUp,{signal});
   host.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY,-200,200)*.002));},{passive:false,signal});
   host.addEventListener('keydown',e=>{
+    if(flight&&!['Escape','0'].includes(e.key))return;
     if(e.target.closest('button,a')&&e.key!=='Escape')return;
     const actions={'ArrowLeft':()=>targetYaw-=.15,'ArrowRight':()=>targetYaw+=.15,'ArrowUp':()=>targetPitch=clamp(targetPitch+.12,-1.15,1.15),'ArrowDown':()=>targetPitch=clamp(targetPitch-.12,-1.15,1.15),'+':()=>zoom(.8),'=':()=>zoom(.8),'-':()=>zoom(1.25),'0':reset,'Escape':reset};
     if(actions[e.key]){e.preventDefault();actions[e.key]();lastInput=performance.now();}
   },{signal});
   labels.addEventListener('pointerover',e=>{const b=e.target.closest('[data-node]');hover=b?Number(b.dataset.node):-1;},{signal});
   labels.addEventListener('pointerleave',()=>hover=-1,{signal});
-  const onReduced=()=>{paused=media.matches;host.dispatchEvent(new CustomEvent('motionchange',{detail:paused}));};media.addEventListener('change',onReduced);
+  const onReduced=()=>{paused=media.matches;if(media.matches&&flight){flight.duration=.12;flight.elapsed=0;}host.dispatchEvent(new CustomEvent('motionchange',{detail:paused}));};media.addEventListener('change',onReduced);
   function switchToFallback(e){e.preventDefault();if(disposed||fallback)return;renderer.dispose();renderer=null;canvas.remove();canvas=document.createElement('canvas');canvas.className='network-canvas';canvas.setAttribute('aria-hidden','true');ctx=canvas.getContext('2d');host.prepend(canvas);fallback=true;host.dataset.renderer='canvas-perspective';resize();}
   canvas.addEventListener('webglcontextlost',switchToFallback,{signal});
   const resizeObserver=new ResizeObserver(resize);resizeObserver.observe(host);resize();distance=media.matches?targetDistance:targetDistance*1.3;
@@ -185,18 +212,51 @@ export function mountConstellation(host, items, {onSelect, onReset} = {}) {
     for(let i=0;i<65;i++){world.fromArray(pulsePosition,i*3).applyMatrix4(root.matrixWorld).project(camera);if(world.z>1||world.z<0)continue;const size=3.5;ctx.drawImage(sprite,(world.x*.5+.5)*width-size/2,(-world.y*.5+.5)*height-size/2,size,size);}
     ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   }
+  // A small shared overlay keeps atmospheric trails identical in WebGL and Canvas.
+  // Flight trails use the projected motion of the actual 3D stars, not a screen flash.
+  function paintAtmosphere() {
+    const c=atmosphereContext;if(!c)return;
+    c.clearRect(0,0,width,height);
+    let active=0;
+    if(!media.matches){
+      for(const meteor of meteorCycles){
+        const phase=(time-meteor.offset)%meteor.period;
+        if(time<meteor.offset||phase<0||phase>meteor.duration)continue;
+        const progress=phase/meteor.duration,envelope=Math.sin(progress*Math.PI);
+        const x=(meteor.x+meteor.dx*progress)*width,y=(meteor.y+meteor.dy*progress)*height;
+        const tx=x-meteor.dx*width*.22,ty=y-meteor.dy*height*.22;
+        const tail=c.createLinearGradient(tx,ty,x,y);tail.addColorStop(0,'rgba(125,132,196,0)');tail.addColorStop(.65,`rgba(145,173,213,${envelope*.24})`);tail.addColorStop(1,`rgba(237,234,222,${envelope*.78})`);
+        c.strokeStyle=tail;c.lineWidth=1;c.beginPath();c.moveTo(tx,ty);c.lineTo(x,y);c.stroke();
+        c.fillStyle=`rgba(238,237,225,${envelope*.9})`;c.beginPath();c.arc(x,y,.9,0,Math.PI*2);c.fill();active++;
+      }
+      const strength=flight?Math.sin(flightProgress*Math.PI)**2:0;
+      model.stars.forEach((star,index)=>{
+        world.copy(star).project(camera);const previous=previousStars[index];
+        if(strength>.02&&world.z>0&&world.z<1&&previous.z>0&&previous.z<1&&Math.abs(world.x)<1.1&&Math.abs(world.y)<1.1){
+          const x=(world.x*.5+.5)*width,y=(-world.y*.5+.5)*height;
+          let dx=(world.x-previous.x)*width*.5*3,dy=-(world.y-previous.y)*height*.5*3;
+          const length=Math.hypot(dx,dy),limit=Math.min(76,width*.07);if(length>limit){dx*=limit/length;dy*=limit/length;}
+          c.strokeStyle=`rgba(174,196,224,${strength*.24})`;c.lineWidth=.7;c.beginPath();c.moveTo(x-dx,y-dy);c.lineTo(x,y);c.stroke();
+        }
+        previous.copy(world);
+      });
+    }
+    host.dataset.meteors=String(active);
+    const drift=media.matches?0:Math.sin(time*.045)*2;
+    nebula.style.transform=`translate3d(${drift-yaw*.9}%,${Math.cos(time*.035)-pitch*.6}%,0) rotate(-18deg)`;
+  }
   function animate(now) {
     if(disposed)return;frame=requestAnimationFrame(animate);
-    const dt=Math.min((now-(lastTime||now))/1000,.05);lastTime=now;
+    const elapsed=(now-(lastTime||now))/1000,dt=Math.min(elapsed,.05);lastTime=now;
     if(document.hidden)return;
     if(!paused)time+=dt;
-    if(!pointers.size){
+    if(!pointers.size&&!flight){
       if(!media.matches){targetYaw+=velocityX*.45;targetPitch=clamp(targetPitch+velocityY*.45,-1.15,1.15);}
       velocityX*=Math.exp(-dt*7);velocityY*=Math.exp(-dt*7);
       if(!paused&&selected<0&&now-lastInput>3500)targetYaw+=dt*.018;
     }
     const damping=media.matches?1:1-Math.exp(-dt*5);
-    yaw=mix(yaw,targetYaw,damping);pitch=mix(pitch,targetPitch,damping);distance=mix(distance,targetDistance,damping);
+    if(!flight&&!arrived){yaw=mix(yaw,targetYaw,damping);pitch=mix(pitch,targetPitch,damping);distance=mix(distance,targetDistance,damping);}
     root.rotation.set(Math.sin(time*.07)*.035,Math.sin(time*.045)*.09,Math.sin(time*.06)*.025);root.updateMatrixWorld();
     model.points.forEach((p,i)=>{
       const amplitude=p.anchor?.2:.55;
@@ -206,13 +266,26 @@ export function mountConstellation(host, items, {onSelect, onReset} = {}) {
       const intensity=lit*(hover===p.group?1.3:1);
       colors.set([.64*intensity,.79*intensity,intensity],i*3);
     });
-    if(selected>=0)desiredLook.copy(points[model.groups[selected].index]).applyMatrix4(root.matrixWorld);
-    look.lerp(desiredLook,damping);
-    camera.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(distance).add(look);camera.lookAt(look);camera.updateMatrixWorld();
+    if(flight){
+      flight.elapsed+=elapsed;flightProgress=clamp(flight.elapsed/flight.duration,0,1);
+      const t=flightProgress,eased=t*t*t*(t*(t*6-15)+10);
+      if(!media.matches){
+        look.lerpVectors(flight.startLook,flight.destination,eased);
+        camera.position.lerpVectors(flight.start,flight.end,eased).addScaledVector(flight.side,Math.sin(t*Math.PI)*flight.arc);
+        distance=camera.position.distanceTo(look);camera.fov=50+Math.sin(t*Math.PI)*6;camera.updateProjectionMatrix();
+      }
+      host.style.setProperty('--arrival',String(clamp((t-.78)/.22,0,1)));
+    } else if(!arrived) {
+      if(selected>=0)desiredLook.copy(points[model.groups[selected].index]).applyMatrix4(root.matrixWorld);
+      look.lerp(desiredLook,damping);
+      camera.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(distance).add(look);
+    }
+    camera.lookAt(look);camera.updateMatrixWorld();
     model.edges.forEach(([a,b],i)=>{points[a].toArray(linePosition,i*6);points[b].toArray(linePosition,i*6+3);const lit=selected<0?.5:model.points[a].group===selected?.9:.08;lineColor.set([lit*.6,lit*.8,lit,lit*.6,lit*.8,lit],i*6);});
     for(let i=0;i<65;i++){const edge=model.edges[(i*19)%model.edges.length],t=(time*.13+i*.137)%1;world.lerpVectors(points[edge[0]],points[edge[1]],t).toArray(pulsePosition,i*3);}
     geometry.attributes.position.needsUpdate=true;geometry.attributes.color.needsUpdate=true;lineGeometry.attributes.position.needsUpdate=true;lineGeometry.attributes.color.needsUpdate=true;pulseGeometry.attributes.position.needsUpdate=true;
     if(renderer)renderer.render(scene,camera);else paintCanvas();
+    paintAtmosphere();
     const occupied=[];
     [...model.groups].sort((a,b)=>Number(b===model.groups[selected])-Number(a===model.groups[selected])).forEach(group=>{
       world.copy(points[group.index]).applyMatrix4(root.matrixWorld).project(camera);
@@ -220,16 +293,20 @@ export function mountConstellation(host, items, {onSelect, onReset} = {}) {
       const visible=world.z<1&&world.z>0&&x>25&&x<width-35&&y>85&&y<height-100;
       const box={x:x+12,y:y-15,w:aspect<.8?130:170,h:45};
       const overlap=occupied.some(b=>Math.abs(b.x-box.x)<(b.w+box.w)/2&&Math.abs(b.y-box.y)<42);
-      const show=visible&&!overlap;
+      const show=visible&&!overlap&&!flight;
       button.style.visibility=show?'visible':'hidden';button.tabIndex=show?0:-1;
       if(show){occupied.push(box);button.style.left=`${x}px`;button.style.top=`${y}px`;button.classList.toggle('label-left',x>width*.72);button.classList.toggle('is-selected',group===model.groups[selected]);}
     });
     host.dataset.distance=distance.toFixed(2);host.dataset.yaw=yaw.toFixed(3);host.dataset.time=time.toFixed(2);host.dataset.ready='true';
+    if(flight&&flightProgress>=1){
+      const item=flight.item;flight=null;arrived=true;host.dataset.transition='idle';host.classList.add('has-arrived');
+      onNavigate?.(item);
+    }
   }
   frame=requestAnimationFrame(animate);
   return {
     zoomIn:()=>zoom(.75),zoomOut:()=>zoom(1.33),reset,focus,
     toggleMotion(){paused=!paused;return paused;},get paused(){return paused;},
-    dispose(){disposed=true;cancelAnimationFrame(frame);abort.abort();resizeObserver.disconnect();media.removeEventListener('change',onReduced);geometry.dispose();material.dispose();lineGeometry.dispose();lineMaterial.dispose();starGeometry.dispose();starMaterial.dispose();pulseGeometry.dispose();pulseMaterial.dispose();renderer?.dispose();canvas.remove();labels.remove();},
+    dispose(){disposed=true;cancelFlight();cancelAnimationFrame(frame);abort.abort();resizeObserver.disconnect();media.removeEventListener('change',onReduced);geometry.dispose();material.dispose();lineGeometry.dispose();lineMaterial.dispose();starGeometry.dispose();starMaterial.dispose();pulseGeometry.dispose();pulseMaterial.dispose();renderer?.dispose();canvas.remove();labels.remove();atmosphere.remove();nebula.remove();arrival.remove();flightCaption.remove();},
   };
 }
