@@ -1,0 +1,92 @@
+[
+  {
+    "code": "A001",
+    "group": "Plans",
+    "title": "Site plan",
+    "text": "A102 2 - - A101 1 - - A101 2 - - A102 1 - - SCALE:1 : 150 A001 1 SITE PLAN"
+  },
+  {
+    "code": "A002",
+    "group": "Plans",
+    "title": "Level 1 plan",
+    "text": "A102 2 - - A101 1 - - A101 2 - - A102 1 - - 1 A202 1 A204 SCALE: 1\" = 10'-0\" A002 1 LEVEL 1 FLP"
+  },
+  {
+    "code": "A003",
+    "group": "Plans",
+    "title": "Level 2 plan",
+    "text": "A102 2 - - A101 1 - - A101 2 - - A102 1 - - 1 A202 1 A204 SCALE: 1\" = 10'-0\" A003 1 LEVEL 2 FLP"
+  },
+  {
+    "code": "A004",
+    "group": "Plans",
+    "title": "Level 3 plan",
+    "text": "A102 2 - - A101 1 - - A101 2 - - A102 1 - - 1 A202 1 A204 SCALE: 1\" = 10'-0\" A004 1 LEVEL 3 FLP"
+  },
+  {
+    "code": "A005",
+    "group": "Plans",
+    "title": "Level 4 plan",
+    "text": "A102 2 - - A101 1 - - A101 2 - - A102 1 - - A A201 1 A202 1 A203 1 A204 SCALE: 1\" = 10'-0\" A005 1 LEVEL 4 FLP"
+  },
+  {
+    "code": "A101",
+    "group": "Elevations",
+    "title": "East & north",
+    "text": "LEVEL 1 FLP -18' - 6\" LEVEL 2 FLP -7' - 6\" LEVEL 3 FLP -2' - 0\" LEVEL 4 FLP 12' - 0\" 1 A204 LEVEL 1 FLP -18' - 6\" LEVEL 2 FLP -7' - 6\" LEVEL 3 FLP -2' - 0\" LEVEL 4 FLP 12' - 0\" A A201 1 A202 SCALE: 1/8\" = 1'-0\" A101 1 EAST ELEVATION SCALE: 1/8\" = 1'-0\" A101 2 NORTH ELEVATION"
+  },
+  {
+    "code": "A102",
+    "group": "Elevations",
+    "title": "South & west",
+    "text": "LEVEL 1 FLP -18' - 6\" LEVEL 2 FLP -7' - 6\" LEVEL 3 FLP -2' - 0\" LEVEL 4 FLP 12' - 0\" A A201 1 A202 LEVEL 1 FLP -18' - 6\" LEVEL 2 FLP -7' - 6\" LEVEL 3 FLP -2' - 0\" LEVEL 4 FLP 12' - 0\" 1 A204 SCALE: 1/8\" = 1'-0\" A102 1 SOUTH ELEVATION SCALE: 1/8\" = 1'-0\" A102 2 WEST ELEVATION"
+  },
+  {
+    "code": "A201",
+    "group": "Sections",
+    "title": "Section A",
+    "text": "LEVEL 1 FLP -18' - 6\" LEVEL 2 FLP -7' - 6\" LEVEL 3 FLP -2' - 0\" LEVEL 4 FLP 12' - 0\" 1 A204 SCALE:1 : 75 A201 A SECTION A"
+  },
+  {
+    "code": "A202",
+    "group": "Sections",
+    "title": "Section B",
+    "text": "LEVEL 1 FLP -18' - 6\" LEVEL 2 FLP -7' - 6\" LEVEL 3 FLP -2' - 0\" LEVEL 4 FLP 12' - 0\" 1 A204 SCALE:1 : 50 A202 1 SECTION B"
+  },
+  {
+    "code": "A203",
+    "group": "Sections",
+    "title": "Section C",
+    "text": "LEVEL 1 FLP -18' - 6\" LEVEL 2 FLP -7' - 6\" LEVEL 3 FLP -2' - 0\" LEVEL 4 FLP 12' - 0\" SCALE:1 : 75 A203 1 SECTION C"
+  },
+  {
+    "code": "A204",
+    "group": "Sections",
+    "title": "Section D",
+    "text": "LEVEL 1 FLP -18' - 6\" LEVEL 2 FLP -7' - 6\" LEVEL 3 FLP -2' - 0\" LEVEL 4 FLP 12' - 0\" A A201 1 A202 SCALE:1 : 50 A204 1 SECTION D"
+  },
+  {
+    "code": "A301",
+    "group": "Areas",
+    "title": "Area plan & schedule",
+    "text": "11197 SF Room 15 3929 SF Room 2 174 SF Room 3 397 SF Room 4 422 SF Room 5 429 SF Room 7 385 SF Room 6 532 SF Room 1 359 SF Room 11 406 SF Room 8 766 SF Room 12 120 SF Room 9 123 SF Room 10 487 SF Room 16 403 SF Room 14 422 SF Room 13 SCALE: 3/32\" = 1'-0\" A301 1 Area Sheet AREA SCHEDULE # Level Area LEVEL 3 FLP 8 LEVEL 3 FLP 406 SF 9 LEVEL 3 FLP 120 SF 10 LEVEL 3 FLP 123 SF 12 LEVEL 3 FLP 766 SF 14 LEVEL 3 FLP 403 SF 1817 SF LEVEL 4 FLP 1 LEVEL 4 FLP 532 SF 2 LEVEL 4 FLP 3929 SF 3 LEVEL 4 FLP 174 SF 4 LEVEL 4 FLP 397 SF 5 LEVEL 4 FLP 422 SF 6 LEVEL 4 FLP 385 SF 7 LEVEL 4 FLP 429 SF 11 LEVEL 4 FLP 359 SF 13 LEVEL 4 FLP 422 SF 15 LEVEL 4 FLP 11197 SF 16 LEVEL 4 FLP 487 SF 18734 SF"
+  },
+  {
+    "code": "A401",
+    "group": "Spatial studies",
+    "title": "Axonometric view",
+    "text": "SCALE: A401 1 3D PRESENTATION VIEW"
+  },
+  {
+    "code": "A402",
+    "group": "Spatial studies",
+    "title": "Material study",
+    "text": "SCALE: A402 1 3D MODELING VIEW"
+  },
+  {
+    "code": "A403",
+    "group": "Spatial studies",
+    "title": "Point cloud",
+    "text": "SCALE: A403 1 3D MODELING VIEW PC"
+  }
+]
