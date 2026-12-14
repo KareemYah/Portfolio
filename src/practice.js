@@ -28,7 +28,7 @@ function flagship(project) {
     <a href="${projectHref(project)}">
       <div>
         <h2>${esc(project.title)}</h2>
-        <span class="practice-card-cta">Explore 3D models ${arrow}</span>
+        <span class="practice-card-cta">Explore Lifta ${arrow}</span>
       </div>
       <img src="${localImage(project.cover)}" width="1344" height="864" alt="" decoding="async">
     </a>

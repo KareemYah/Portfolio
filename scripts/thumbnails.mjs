@@ -1,7 +1,7 @@
 import {chromium} from 'playwright';
 import {createServer} from 'vite';
 import {existsSync} from 'node:fs';
-import {readFile,writeFile} from 'node:fs/promises';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {basename} from 'node:path';
 
 const models=JSON.parse(await readFile('src/data/models.json','utf8'));
@@ -21,8 +21,8 @@ try{
     const {createStage,fitModel,decodeModel}=await import('/src/viewer/scene.js');
     const canvas=document.querySelector('canvas');
     const stage=createStage(canvas,{thumbnail:true});
-    window.render=async (model,angles,cover=false)=>{
-      const [width,height]=cover?[1344,864]:[224,144];
+    window.render=async (model,angles,scale=1)=>{
+      const width=224*scale,height=144*scale;
       stage.resize(width,height);
       const geo=await decodeModel(await (await fetch('/'+model.glb)).arrayBuffer());
       return angles.map(view=>{
@@ -37,10 +37,15 @@ try{
   });
   const review=process.argv.includes('--review');
   if(!review){
-    const cover=await page.evaluate(async model=>(await window.render(model,[model.view],true))[0],models[0]);
+    await mkdir('public/media/lifta/houses',{recursive:true});
+    const cover=await page.evaluate(async model=>(await window.render(model,[model.view],6))[0],models[0]);
     await writeFile('public/models/LIFTA_cover.webp',Buffer.from(cover,'base64'));
   }
   for(const model of models){
+    if(!review){
+      const [house]=await page.evaluate(m=>window.render(m,[m.view],3),model);
+      await writeFile(`public/media/lifta/houses/house-${model.id}.webp`,Buffer.from(house,'base64'));
+    }
     const views=review?[[35,25],[135,25],[215,25],[320,25]]:[model.view];
     const results=await page.evaluate(([model,views])=>window.render(model,views),[model,views]);
     for(const [i,data] of results.entries()){

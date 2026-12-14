@@ -20,7 +20,9 @@ const escape = (value) => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','
 const safeUrl = (value) => /^(https?:\/\/|\/[^/])/.test(value) ? escape(value) : '';
 let view = 'map';
 let stopScene = () => {};
-let viewerReturn = '#/work';
+let portfolioReturn = '#/work';
+let survey;
+const surveyRoute = /^\/work\/lifta(?:\/(houses))?\/?$/;
 
 function title(label, text, cls = '') {
   return `<div class="spec-frame ${cls}" data-spec="${escape(label)}"><h1>${text}</h1><span class="spec-size" aria-hidden="true"></span></div>`;
@@ -93,18 +95,37 @@ function renderContact() {
 }
 
 function updateSizes() { document.querySelectorAll('.spec-frame').forEach(el=>{const r=el.getBoundingClientRect();el.querySelector('.spec-size').textContent=`${Math.round(r.width)} × ${Math.round(r.height)}`;}); }
-function render() {
-  stopScene();stopScene=()=>{};
+function render(previousURL) {
   const route=location.hash.slice(1) || '/';
   const home=route==='/';
-  const lifta=/^\/work\/lifta(?:\/models(?:\/(\d+)(?:\/(tour|drawings(?:\/\d+(?:\/\d+)?)?))?)?)?\/?$/.exec(route);
-  if(!lifta) viewerReturn='#'+route;
+  const study=surveyRoute.exec(route);
+  const lifta=/^\/work\/lifta\/models(?:\/(\d+)(?:\/(tour|drawings(?:\/\d+(?:\/\d+)?)?))?)?\/?$/.exec(route);
+  if (study && survey) {
+    survey.show(Boolean(study[1]), null, true);
+    return;
+  }
+  stopScene();stopScene=()=>{};
+  if(!lifta && !study) portfolioReturn='#'+route;
   document.body.className=home?'theme-dark':'theme-light';
   renderHeader(route);renderFooter(home);
   let pageTitle='A world of memory';
   if(home)renderHome();
   else if(route==='/work'){stopScene=renderPracticeIndex(main)||(()=>{});pageTitle='Selected work';document.body.classList.add('theme-practice');}
   else if(route.startsWith('/practice/') && practiceAreas.some(a=>route===`/practice/${a.id}`)){const area=practiceAreas.find(a=>route===`/practice/${a.id}`);stopScene=renderPracticeIndex(main,area.id)||(()=>{});pageTitle=area.title;document.body.classList.add('theme-practice');}
+  else if (study) {
+    const selected = previousURL?.match(/#\/work\/lifta\/models\/(\d+)/)?.[1];
+    const returnHref = portfolioReturn;
+    pageTitle = 'Lifta · The village survey';
+    document.body.className = 'theme-lifta';
+    main.innerHTML = '<div class="viewer-start"><progress aria-label="Loading village survey"></progress></div>';
+    let cancelled = false;
+    stopScene = () => { cancelled = true; survey?.dispose(); survey = null; };
+    import('./lifta/index.js').then(({ mountSurvey }) => {
+      if (!cancelled) survey = mountSurvey(main, { returnHref, soundscape, houses: Boolean(study[1]), selected });
+    }).catch(() => {
+      if (!cancelled) main.innerHTML = '<div class="viewer-start">Survey unavailable. <a href="#/work/lifta/models/1">Open the 3D models</a><a href="#/work">Back to work</a></div>';
+    });
+  }
   else if(lifta){
     const [,modelId,detail='']=lifta;
     const [panel,page,pdf]=detail.split('/');
@@ -115,9 +136,9 @@ function render() {
     let cancelled=false,dispose;
     stopScene=()=>{cancelled=true;dispose?.();};
     import('./viewer/index.js').then(({mountViewer})=>{
-      if(!cancelled)dispose=mountViewer(main,modelId,initialPanel,viewerReturn);
+      if(!cancelled)dispose=mountViewer(main,modelId,initialPanel,'#/work/lifta/houses');
     }).catch(()=>{
-      if(!cancelled)main.innerHTML=`<div class="viewer-start">Viewer unavailable. <a href="${escape(viewerReturn)}">Back to portfolio</a></div>`;
+      if(!cancelled)main.innerHTML='<div class="viewer-start">Viewer unavailable. <a href="#/work/lifta/houses">Back to eight houses</a></div>';
     });
   }
   else if(route==='/memory' || route==='/work/archival-reconstruction'){stopScene=mountMemory(main);pageTitle='Reconstructing absence';document.body.classList.add('theme-memory');}
@@ -128,7 +149,17 @@ function render() {
   window.scrollTo(0,0);updateSizes();
 }
 document.querySelector('.skip-link').addEventListener('click', (event) => { event.preventDefault(); main.focus(); });
-window.addEventListener('hashchange',()=>{if(location.hash==='#main'){main.focus();return;}render();main.focus({preventScroll:true});});
+function syncScore() {
+  soundscape.setScene(document.body.classList.contains('theme-lifta') ? 'village'
+    : document.body.classList.contains('theme-models') ? 'detail' : 'portfolio');
+}
+window.addEventListener('hashchange',event=>{
+  if(location.hash==='#main'){main.focus();return;}
+  render(event.oldURL);
+  syncScore();
+  if (!survey) main.focus({preventScroll:true});
+});
 window.addEventListener('resize',updateSizes);
 render();
-mountSoundscape();
+const soundscape = mountSoundscape();
+syncScore();

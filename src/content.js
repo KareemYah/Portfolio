@@ -28,7 +28,7 @@ const mediaPath = name => `${import.meta.env.BASE_URL}media/${name}`;
 export const projects = [
   {
     slug:'lifta',number:'01',title:'Lifta',area:'documentation',kind:'case',
-    summary:'8 models · 90 drawings',
+    summary:'Village survey · 8 houses · 90 drawings',
     cover:`${import.meta.env.BASE_URL}models/LIFTA_cover.webp`,
   },
   {

@@ -34,6 +34,7 @@ for(const m of models){
   assert(json.extensionsUsed.includes('EXT_meshopt_compression'));
   assert(json.extensionsUsed.includes('KHR_mesh_quantization'));
   await access('public/'+m.thumbnail);
+  await access(`public/media/lifta/houses/house-${m.id}.webp`);
   const indexes=new Map();
   for(const pdf of m.pdfs){
     assert(pdf.label&&/^docs\/.+\.pdf$/i.test(pdf.file)&&!pdf.file.includes('..'),'Invalid local PDF for '+m.id);

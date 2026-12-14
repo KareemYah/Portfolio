@@ -37,6 +37,25 @@ async function decodeImages(locator) {
   }
 }
 
+async function liftaSurvey(page) {
+  const survey = page.locator('.lifta-survey');
+  await survey.getByRole('heading', { level: 1, name: 'Lifta', exact: true }).waitFor();
+  assert.equal(new URL(page.url()).hash, '#/work/lifta');
+  assert.equal(await page.locator('.lv').count(), 0);
+  assert.equal(await survey.locator('.tiles [data-house]').count(), 8);
+  return survey;
+}
+
+async function housesIndex(page) {
+  await page.waitForURL('**/#/work/lifta/houses');
+  await page.locator('.lifta-survey .tiles [data-house="1"]').waitFor();
+  await page.waitForFunction(() => {
+    const houses = document.querySelector('.lifta-survey')?.shadowRoot?.querySelector('#houses');
+    return houses && houses.getBoundingClientRect().top < innerHeight / 2;
+  });
+  assert.equal(await page.locator('.lv, canvas.lv-canvas, .lv-stick').count(), 0);
+}
+
 // Route/navigation checks also run on machines without WebGL. The viewer shell
 // and its exit controls must remain available even when rendering is unavailable.
 async function liftaShell(page) {
@@ -74,10 +93,10 @@ test('home, constellation, curated index, case studies and navigation work', asy
   await page.getByRole('button', { name: 'Index', exact: true }).click();
   assert.deepEqual(await page.locator('.universe-index a').evaluateAll(links => links.slice(0, 3).map(link => link.getAttribute('href'))), ['#/practice/documentation', '#/practice/curation', '#/practice/artworks']);
   await page.locator('.universe-index a[href="#/work/lifta"]').click();
-  await liftaShell(page);
+  const survey = await liftaSurvey(page);
   assert.match(await page.title(), /Lifta/);
-  assert.equal(await page.locator('[data-action="back"]').getAttribute('href'), '#/');
-  await page.locator('[data-action="back"]').click();
+  assert.equal(await survey.locator('.brand').getAttribute('href'), '#/');
+  await survey.locator('.brand').click();
   await page.locator('.cosmos-page').waitFor();
   await page.getByRole('navigation', { name: 'Main navigation', exact: true }).getByRole('link', { name: /^Work/ }).click();
   await page.getByRole('heading', { level: 1, name: 'A practice of documentation.' }).waitFor();
@@ -88,9 +107,9 @@ test('home, constellation, curated index, case studies and navigation work', asy
   assert.equal(await flagship.locator('img').getAttribute('src'), `${basePath}/models/LIFTA_cover.webp`);
   await decodeImages(flagship.locator('img'));
   await flagship.click();
-  await liftaShell(page);
-  assert.equal(await page.locator('[data-action="back"]').getAttribute('href'), '#/work');
-  await page.locator('[data-action="back"]').click();
+  await liftaSurvey(page);
+  assert.equal(await survey.locator('.brand').getAttribute('href'), '#/work');
+  await survey.locator('.brand').click();
   await page.getByRole('heading', { level: 1, name: 'A practice of documentation.' }).waitFor();
   assert.doesNotMatch(await page.locator('main').innerText(), /Form & Field|Between spaces|Small experiments|sample project|demo project/i);
   await page.screenshot({ path: 'test-results/work-desktop.png', fullPage: true });
@@ -120,10 +139,16 @@ test('mobile routes fit the viewport and reduced motion is respected', async () 
       assert.equal(await page.getByRole('button', { name: 'Resume motion' }).getAttribute('aria-pressed'), 'true');
       await page.screenshot({ path: 'test-results/home-mobile.png', fullPage: true });
       await page.getByRole('button', {name:'Explore Lifta',exact:true}).click({force:true});
-      await liftaShell(page);
-      assert.equal(await page.locator('[data-action="back"]').getAttribute('href'), '#/');
+      const survey = await liftaSurvey(page);
+      assert.equal(await survey.locator('.brand').getAttribute('href'), '#/');
     }
-    if (route === '/work/lifta') await liftaShell(page);
+    if (route === '/work/lifta') {
+      const survey = await liftaSurvey(page);
+      await decodeImages(survey.locator('.plate img'));
+      await page.screenshot({ path: 'test-results/lifta-survey-mobile.png' });
+      await survey.locator('.jump').click();
+      await housesIndex(page);
+    }
     if (route === '/work') await page.screenshot({ path: 'test-results/work-mobile.png', fullPage: true });
   }
   await page.setViewportSize({ width: 320, height: 740 });
@@ -192,7 +217,7 @@ test('constellation camera zoom, drag, focus, reset and pause work in fallback',
   await page.waitForFunction(()=>Number(document.querySelector('.constellation-stage').dataset.distance)>85);
   // Allow the cancelled flight's deadline to pass before checking its destination.
   await page.waitForTimeout(1700);
-  assert.equal(await page.locator('.lv').count(),0,'Escape cancels pending navigation');
+  assert.equal(await page.locator('.lifta-survey, .lv').count(),0,'Escape cancels pending navigation');
   assert.equal(await page.locator('.cosmos-page').count(),1);
   await page.screenshot({path:'test-results/constellation-fallback.png'});
   await page.getByRole('button',{name:'Index',exact:true}).click();
@@ -202,10 +227,12 @@ test('constellation camera zoom, drag, focus, reset and pause work in fallback',
   await page.getByRole('button',{name:'Explore Lifta',exact:true}).click({force:true});
   await page.waitForFunction(()=>Number(document.querySelector('.constellation-stage')?.dataset.distance)<65);
   await page.screenshot({path:'test-results/constellation-flight.png'});
-  await liftaShell(page);
-  assert.equal(await page.locator('[data-action="back"]').getAttribute('href'),'#/');
+  const survey=await liftaSurvey(page);
+  assert.equal(await survey.locator('.brand').getAttribute('href'),'#/');
+  await decodeImages(survey.locator('.plate img'));
+  assert.equal(await survey.locator('.reveal').isHidden(),true,'The still remains available without WebGL');
   assert.equal(await page.locator('canvas.network-canvas, .cosmos-atmosphere').count(),0,'Departure disposes the universe');
-  await page.locator('[data-action="back"]').click();
+  await survey.locator('.brand').click();
   await page.locator('.cosmos-page').waitFor();
   assert.equal(new URL(page.url()).hash,'#/');
   assert.deepEqual(errors,[]);
@@ -225,7 +252,7 @@ test('touch pinch changes camera distance',async()=>{
   await page.close();
 });
 
-test('constellation WebGL renderer draws and recovers from context loss',async()=>{
+test('constellation WebGL recovers from context loss and Lifta renders its point study',async()=>{
   const gpuBrowser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   try {
     const page=await newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'},gpuBrowser);
@@ -237,6 +264,15 @@ test('constellation WebGL renderer draws and recovers from context loss',async()
     await page.waitForFunction(()=>document.querySelector('.constellation-stage').dataset.renderer==='canvas-perspective');
     await page.getByRole('button',{name:'Zoom in',exact:true}).click();
     await page.waitForFunction(()=>Number(document.querySelector('.constellation-stage').dataset.distance)<70);
+    await page.goto(`${base}/#/work/lifta`);
+    const survey = await liftaSurvey(page);
+    const reveal = survey.locator('#reveal');
+    await reveal.waitFor();
+    await reveal.press('Home');
+    const points = await survey.locator('.plate').screenshot();
+    await reveal.press('End');
+    const image = await survey.locator('.plate').screenshot();
+    assert.equal(points.equals(image), false, 'The points and photo positions should render distinct views');
     assert.deepEqual(errors,[]);
   } finally {await gpuBrowser.close();}
 });
@@ -366,26 +402,91 @@ test('unavailable canvas leaves the source film accessible', async () => {
   await page.close();
 });
 
-test('Lifta opens directly in the viewer without requesting the former photographic intro', async () => {
+test('Lifta survey compares the façades, navigates the hillside and links to all eight houses', async () => {
+  const page = await newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  const errors = [], requested = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('request', request => requested.push(new URL(request.url())));
+  await page.route('https://**', route => route.abort());
+  await page.goto(`${base}/#/practice/documentation`);
+  await page.locator('.practice-flagship > a').click();
+  const survey = await liftaSurvey(page);
+  assert.equal(await survey.locator('.brand').getAttribute('href'), '#/practice/documentation');
+  await decodeImages(survey.locator('.plate img'));
+  await page.screenshot({ path: 'test-results/lifta-survey-desktop.png' });
+  assert.ok(!requested.some(url => url.pathname.includes('lifta-facade-')), 'The field photographs should wait for the field note');
+  await survey.locator('.sound[aria-pressed="false"]').click();
+  await survey.locator('.sound[aria-pressed="true"]').click();
+  await survey.locator('.sound[aria-pressed="false"]').waitFor();
+
+  await survey.locator('.note').click();
+  const compare = survey.locator('dialog[open] .compare');
+  await compare.waitFor();
+  assert.equal(await compare.locator('img').count(), 2);
+  await decodeImages(compare.locator('img'));
+  const slider = compare.getByRole('slider');
+  await slider.press('Home');
+  const after = await compare.screenshot();
+  await slider.press('End');
+  const before = await compare.screenshot();
+  assert.equal(before.equals(after), false, 'Moving the comparison must change the displayed photograph');
+  await page.keyboard.press('Escape');
+  await compare.waitFor({ state: 'hidden' });
+
+  await survey.locator('.visit').click();
+  const village = survey.locator('dialog[open]#survey');
+  await decodeImages(village.locator('#still img'));
+  const nira = village.locator('.open-nira');
+  assert.equal(await nira.getAttribute('href'), 'https://openvl.nira.app/a/zAANKHONT7yhUbLhQpMHwQ/1');
+  assert.equal(await nira.getAttribute('target'), '_blank');
+  await village.getByRole('button', { name: 'Zoom in' }).click();
+  assert.equal(await village.locator('.scaleTools output').textContent(), '150%');
+  const still = village.locator('#still');
+  const start = await still.evaluate(element => element.scrollLeft);
+  await village.locator('.overview').click({ position: { x: 12, y: 15 } });
+  assert.ok(await still.evaluate(element => element.scrollLeft) < start, 'The overview should pan the enlarged village');
+  await village.locator('.survey-houses').click();
+  await housesIndex(page);
+  const houses = survey.locator('.tiles a');
+  assert.deepEqual(await houses.evaluateAll(links => links.map(a => a.getAttribute('href'))),
+    Array.from({ length: 8 }, (_, i) => `#/work/lifta/models/${i + 1}`));
+  await decodeImages(houses.locator('img'));
+  assert.ok(!requested.some(url => /\.(glb|pdf)$/.test(url.pathname)), 'The survey and house thumbnails defer downloads until a house is selected');
+  assert.deepEqual(requested.filter(url => url.protocol === 'https:'), [], 'The survey does not contact Nira or Matterport automatically');
+  await houses.first().press('Enter');
+  await liftaShell(page);
+  await page.locator('[data-action="back"]').click();
+  await housesIndex(page);
+  await survey.locator('.notes a').click();
+  await liftaSurvey(page);
+  await survey.locator('.brand').click();
+  await page.locator('#practice-area-documentation').waitFor();
+  assert.equal(await page.locator('.lifta-survey').count(), 0);
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('a direct model link skips the village survey and its imagery', async () => {
   const page = await newPage({ viewport: { width: 1440, height: 1000 }, reducedMotion: 'reduce' });
   const errors = [], failed = [], photoRequests = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('response', response => { if (response.status() >= 400) failed.push(response.url()); });
   page.on('request', request => { if (new URL(request.url()).pathname.includes('/media/lifta/')) photoRequests.push(request.url()); });
-  await page.goto(`${base}/#/work/lifta`);
+  await page.goto(`${base}/#/work/lifta/models/1`);
   await liftaShell(page);
   assert.equal(await page.locator('[data-pick]').count(), 8);
   assert.equal(await page.locator('[data-action="docs"]').isVisible(), true);
-  assert.equal(await page.locator('[data-action="back"]').getAttribute('href'), '#/work');
+  assert.equal(await page.locator('[data-action="back"]').getAttribute('href'), '#/work/lifta/houses');
   await decodeImages(page.locator('.lv-picker img'));
   await page.waitForLoadState('networkidle');
-  assert.deepEqual(photoRequests, [], 'Model entry must not load the removed Lifta photo introduction');
+  assert.deepEqual(photoRequests, [], 'Direct model entry should not load the village survey');
   await page.locator('.lv[data-position] .lv-loading[hidden], .lv[data-state="error"]').waitFor({state:'attached'});
   await page.locator('.lv').screenshot({ path: 'test-results/lifta-direct-desktop.png' });
   await page.locator('[data-action="back"]').focus();
   await page.keyboard.press('Enter');
+  await housesIndex(page);
+  await page.locator('.lifta-survey .brand').click();
   await page.getByRole('heading', { name: 'A practice of documentation.' }).waitFor();
-  assert.equal(await page.locator('.lv, canvas.lv-canvas, .lv-stick').count(), 0);
   assert.deepEqual(errors, []); assert.deepEqual(failed, []);
   await page.close();
 });
@@ -393,7 +494,7 @@ test('Lifta opens directly in the viewer without requesting the former photograp
 test('Lifta viewer navigation fits touch, short and reduced-motion viewports', async () => {
   const page = await newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
   const errors = []; page.on('pageerror', error => errors.push(error.message));
-  await page.goto(`${base}/#/work/lifta`);
+  await page.goto(`${base}/#/work/lifta/models/1`);
   await liftaShell(page);
   await page.locator('.lv[data-position] .lv-loading[hidden], .lv[data-state="error"]').waitFor({state:'attached'});
   await page.screenshot({ path: 'test-results/lifta-direct-mobile.png' });
@@ -409,8 +510,7 @@ test('Lifta viewer navigation fits touch, short and reduced-motion viewports', a
     assert.equal(await page.locator('.image-journey, .journey-stage, .practice-viewer').count(), 0);
   }
   await page.locator('[data-action="back"]').tap();
-  await page.getByRole('heading', { name: 'A practice of documentation.' }).waitFor();
-  assert.equal(await page.locator('.lv').count(), 0);
+  await housesIndex(page);
   assert.deepEqual(errors, []);
   await page.close();
 });

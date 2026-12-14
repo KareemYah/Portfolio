@@ -19,3 +19,9 @@
 .theme-models :is(#header,#footer){display:none}
 .viewer-start{display:grid;height:100dvh;place-content:center;gap:16px;text-align:center}
 .viewer-start progress{width:132px;height:4px;accent-color:#edb975}
+
+/* The Lifta survey owns the screen, with the shared sound control in its header. */
+.theme-lifta{background:#0c100f;color:#f5f1e7}
+.theme-lifta :is(#header,#footer,.soundscape-dock){display:none}
+.theme-lifta.lifta-modal{overflow:hidden}
+.lifta-survey{display:block}

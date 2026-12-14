@@ -1,4 +1,5 @@
 import './soundscape.css';
+import { createLiftaInstrument } from './lifta/score.js';
 
 const ENTRY_KEY = 'portfolio-entered';
 const VOLUME_KEY = 'portfolio-sound-volume';
@@ -162,6 +163,8 @@ export function mountSoundscape() {
   let unavailable = !supported;
   let context = null;
   let instrument = null;
+  let makeInstrument = createInstrument;
+  let sceneGain = 1;
   let generation = 0;
   let suspendTimer = 0;
   const abort = new AbortController();
@@ -235,7 +238,21 @@ export function mountSoundscape() {
     else { parameter.cancelScheduledValues(now); parameter.setValueAtTime(parameter.value, now); }
     parameter.setTargetAtTime(target, now, seconds);
   }
-  function audibleGain() { return OUTPUT_GAIN * Math.pow(volume, 1.2); }
+  function audibleGain() { return sceneGain * OUTPUT_GAIN * Math.pow(volume, 1.2); }
+  function setScene(scene) {
+    const next = scene === 'portfolio' ? createInstrument : createLiftaInstrument;
+    sceneGain = scene === 'village' ? .9 : scene === 'detail' ? .26 : 1;
+    if (next !== makeInstrument) {
+      makeInstrument = next;
+      if (instrument) {
+        const previous = instrument;
+        rampVolume(0, .16);
+        window.setTimeout(() => previous.dispose(), 1000);
+        instrument = enabled ? makeInstrument(context) : null;
+      }
+    }
+    if (enabled && !document.hidden) rampVolume(audibleGain(), .38);
+  }
   async function resume(sequence) {
     await context.resume();
     if (disposed || sequence !== generation || !enabled) {
@@ -263,9 +280,9 @@ export function mountSoundscape() {
       // Both context creation and resume are reached inside the click gesture.
       if (!context || context.state === 'closed') {
         context = new AudioContext({ latencyHint: 'playback' });
-        instrument = createInstrument(context);
         context.addEventListener('statechange', sync, { signal });
       }
+      instrument ??= makeInstrument(context);
       return await resume(sequence);
     } catch {
       if (!disposed && sequence === generation) {
@@ -343,7 +360,7 @@ export function mountSoundscape() {
     sync();
   }, { signal });
 
-  const alreadyEntered = document.body.classList.contains('theme-models') || ['quiet', 'sound'].includes(readSession(ENTRY_KEY));
+  const alreadyEntered = document.body.matches('.theme-models, .theme-lifta') || ['quiet', 'sound'].includes(readSession(ENTRY_KEY));
   root.dataset.entered = String(alreadyEntered);
   dock.hidden = !alreadyEntered;
   if (!supported) {
@@ -354,7 +371,7 @@ export function mountSoundscape() {
   if (!alreadyEntered) entrance.showModal();
 
   return {
-    enable, disable, setVolume,
+    enable, disable, setVolume, setScene,
     get enabled() { return enabled; },
     get volume() { return volume; },
     get state() { return currentState(); },

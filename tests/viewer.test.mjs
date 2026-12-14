@@ -251,7 +251,7 @@ test('viewer loads only the selected model and next preview, keeping drawings la
     assert.deepEqual(loadedModels(diagnostics), [], 'The ordinary portfolio must not download viewer models');
     assert.deepEqual(documentRequests(diagnostics), [], 'The ordinary portfolio must not download PDF documents or workers');
     const firstPreview = page.waitForResponse(response => response.url() === assetUrls.get(2) && response.ok());
-    await page.goto(`${base}#/work/lifta`); await ready(page, 1, 'orbit');
+    await page.goto(route(1)); await ready(page, 1, 'orbit');
     assert.equal(new URL(page.url()).hash, '#/work/lifta/models/1');
     assert.equal(await page.locator('.image-journey, .journey-stage, .practice-viewer').count(), 0);
     await firstPreview;
@@ -267,7 +267,7 @@ test('viewer loads only the selected model and next preview, keeping drawings la
     assert.equal(await page.locator('[data-action="docs"]').isVisible(), true);
     assert.equal(await page.locator('.documents-modal[open]').count(), 0);
     assert.deepEqual(documentRequests(diagnostics), [], 'Visible markers and the Drawings button must not preload PDFs or the PDF engine');
-    assert.deepEqual(diagnostics.requests.filter(url => new URL(url).pathname.includes('/media/lifta/')), [], 'Model entry must not request the removed photographic intro');
+    assert.deepEqual(diagnostics.requests.filter(url => new URL(url).pathname.includes('/media/lifta/')), [], 'A model deep link should skip the village survey');
     assertClean(diagnostics, 'Lazy model and document loading');
   } finally { await session.close(); }
 });
@@ -453,30 +453,34 @@ test('normal-motion transitions, docs-first Escape and English controls ignore a
 test('model deep links and history preserve the selected tile, and leaving the viewer removes its canvas', async () => {
   const session = await openPage(), { page, diagnostics } = session;
   try {
+    const houses = page.locator('.lifta-survey .tiles');
+    const back = page.locator('[data-action="back"]');
     await page.goto(route(4)); await ready(page, 4);
-    assert.equal(await page.locator('[data-action="back"]').getAttribute('href'), '#/work');
-    await page.locator('[data-action="back"]').click();
-    await page.getByRole('heading', { name: 'A practice of documentation.' }).waitFor();
-    const flagship = page.locator('.practice-flagship > a');
-    assert.equal(await flagship.getAttribute('href'), '#/work/lifta');
-    await flagship.click(); await ready(page, 1);
+    assert.equal(await back.getAttribute('href'), '#/work/lifta/houses');
+    await page.waitForLoadState('networkidle');
+    await back.click();
+    await houses.waitFor();
+    assert.equal(new URL(page.url()).hash, '#/work/lifta/houses');
+    assert.equal(await page.locator('.lv, canvas.lv-canvas, .lv-stick').count(), 0);
+    await houses.locator('[data-house="1"]').click(); await ready(page, 1);
     assert.equal(new URL(page.url()).hash, '#/work/lifta/models/1');
     await page.locator('[data-pick="6"]').click(); await ready(page, 6);
     assert.equal(new URL(page.url()).hash, '#/work/lifta/models/6');
-    await page.goBack(); await page.getByRole('heading', { name: 'A practice of documentation.' }).waitFor();
-    assert.equal(new URL(page.url()).hash, '#/work', 'Alias entry and tile selection must not add intermediate browser history entries');
+    await page.waitForLoadState('networkidle');
+    await page.goBack(); await houses.waitFor();
+    assert.equal(new URL(page.url()).hash, '#/work/lifta/houses', 'Changing the model in the picker must not add intermediate history entries');
     assert.equal(await page.locator('.lv, canvas.lv-canvas, .lv-stick').count(), 0);
     await page.goForward(); await ready(page, 6);
     await page.waitForLoadState('networkidle');
-    assert.equal(await page.locator('[data-action="back"]').getAttribute('href'), '#/work');
-    await page.locator('[data-action="back"]').click();
-    await page.getByRole('heading', { name: 'A practice of documentation.' }).waitFor();
+    assert.equal(await back.getAttribute('href'), '#/work/lifta/houses');
+    await back.click();
+    await houses.waitFor();
     assert.equal(await page.locator('.lv, canvas.lv-canvas, .lv-stick').count(), 0);
     await page.goto(`${route(1)}/drawings/5`); await documentReady(page, 5);
     assert.equal(new URL(page.url()).hash, '#/work/lifta/models/1/drawings/5');
     await page.locator('.documents-close').click(); await ready(page, 1, 'orbit');
     assert.equal(new URL(page.url()).hash, '#/work/lifta/models/1');
-    assert.equal(await page.locator('[data-action="back"]').getAttribute('href'), '#/work');
+    assert.equal(await back.getAttribute('href'), '#/work/lifta/houses');
     await page.goto(route(8)); await ready(page, 8, 'orbit');
     assert.equal(await page.locator('.lv canvas.lv-canvas').count(), 1);
     assertClean(diagnostics, 'Deep links, history and cleanup');

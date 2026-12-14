@@ -31,7 +31,7 @@ const copy={
   zoomIn:'Zoom in',zoomOut:'Zoom out',up:'Move up',down:'Move down',
   expand:'Full screen',shrink:'Exit full screen',
   prev:'Previous model',next:'Next model',
-  back:'Back to portfolio',help:'Navigation help',
+  back:'Back to eight houses',help:'Navigation help',
 };
 export const label=key=>copy[key];
 

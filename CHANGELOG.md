@@ -1,5 +1,11 @@
 # Changes
 
+## Version B · Lifta village survey · 14 December 2026
+
+- Lifta now opens on OpenVL’s village image with an interactive point study, an optional synthesized soundscape and a field note comparing the same façade before and after partial collapse.
+- The village view supports zooming and panning. Its Nira link opens the full spatial survey in a new tab.
+- Eight house renders lead to the original models, tours and drawings. The viewer’s back arrow returns to the selected house in the index. Existing direct links remain available.
+
 ## Version B · Lifta virtual tours · 14 December 2026
 
 - Added on-demand Matterport tours to all eight Lifta models, including Models 01 and 06. A panorama symbol marks each thumbnail.

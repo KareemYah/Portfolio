@@ -10,14 +10,24 @@ The Version B snapshot before the galaxy and sound upgrade is tagged `version-b-
 
 - Choose **Enter with sound** or **Enter quietly**. The original synthesized score starts only after an explicit sound gesture; mute and volume stay available across routes. Hidden pages suspend audio. Returning to the site never implies permission to autoplay.
 - Selecting a constellation node makes a short camera flight directly into its destination. Escape or Reset cancels the flight. Crossing meteors and nebula light share the existing pause control.
-- Lifta opens directly on Model 01 in Orbit mode. The Work and Documentation links use a rendering of the same building. No photo sequence or article precedes the model.
+- Lifta opens on the village survey. The house index and all eight individual models also have direct links.
 - The project collection and case studies include captioned OpenVL photographs; the supplied archival-reconstruction film retains playback, scrubbing and its particle treatment.
 
 `docs/EXPERIENCE-MASTER-PROMPT.md` records the owner's brief in columns and the execution prompt. `docs/SPATIAL-ART-DIRECTION.md` records the research and official technical references.
 
+## Lifta village survey
+
+[Explore Lifta](https://kareemyah.github.io/Portfolio/#/work/lifta) from Work, Documentation, the home index or the constellation. The headline controls let visitors turn on a soundscape of synthesized wind and tones or open **Field note** to compare two OpenVL photographs of the same façade. Both photographs load on demand. The portfolio and Lifta share a single audio context and mute state.
+
+- **Points / Image** reveals a WebGL study sampled from the village cover. Reduced motion skips the entrance. A still image remains available without WebGL.
+- **Explore the village** opens a zoomable image. Pan with a drag, the arrow keys or the small overview. Zoom with the wheel, buttons or plus and minus. **Explore 3D in Nira** opens the [measured survey](https://openvl.nira.app/a/zAANKHONT7yhUbLhQpMHwQ/1) in its own tab for first-party storage access. Streaming requires a network connection.
+- **[Eight houses](https://kareemyah.github.io/Portfolio/#/work/lifta/houses)** opens the house index. Select a render to open the corresponding 3D model. The index avoids placing map pins without verified survey coordinates.
+
+The app loads the survey module in `src/lifta/` on demand. Its styles and SVG symbols are scoped to the survey. The house index uses the IDs in `src/data/models.json`. Only house selection loads the model viewer.
+
 ## Lifta architectural viewer
 
-[Open Lifta](https://kareemyah.github.io/Portfolio/#/work/lifta) to start with Model 01. [Sections A & B](https://kareemyah.github.io/Portfolio/#/work/lifta/models/1/drawings/5) open inside the same site. The direct route is `#/work/lifta/models/1`. Changing the number selects a different building. The first model is loaded on entry to the viewer. One neighbor is fetched after the first frame, unless the tab is hidden or data saving or a 2G connection is detected. Ordinary portfolio routes do not load the GLBs. The model picker updates the current link in place. The back arrow returns to the originating portfolio view or to Work for direct visits.
+[Open Model 01](https://kareemyah.github.io/Portfolio/#/work/lifta/models/1) to go directly to the building. [Sections A & B](https://kareemyah.github.io/Portfolio/#/work/lifta/models/1/drawings/5) open inside the same site. The direct route is `#/work/lifta/models/1`. Changing the number selects a different building. The selected model loads on entry to the viewer. One neighbor is fetched after the first frame, unless the tab is hidden or data saving or a 2G connection is detected. Ordinary portfolio routes do not load the GLBs. The model picker updates the current link in place. The back arrow returns to the selected house in the index. The wordmark at the top of the survey returns to the originating portfolio view or to Work for direct visits.
 
 Install with Node 22.13+ or Node 24 and `npm ci`. Start the local server with `npm run dev`. A direct viewer visit starts silently.
 
@@ -41,7 +51,7 @@ To add a tour, put the case-sensitive value of the Matterport URL's `m` paramete
 
 1. Place a static, Y-up GLB in `assets-source/`, for example `assets-source/LIFTA_9.glb`. Retain the source transforms so glTF metres are correct. Keep raw files outside `public/`.
 2. Add a record to [src/data/models.json](src/data/models.json). Use a unique positive integer ID and set `glb` and `thumbnail` to matching paths relative to `public/`. The first item sets the first tile. In the example below remove the PDF and hotspot entries until the file exists.
-3. Run `npm run models:optimize` then `npm run models:thumbnails`. The thumbnail script uses local Chromium and also renders the first model at 1344 × 864 for the Work page (`public/models/LIFTA_cover.webp`). Override `CHROMIUM_PATH` if needed. These commands regenerate derivatives for every configured record. [The size manifest](docs/lifta-models.json) includes SHA-256 checksums of the untouched originals.
+3. Run `npm run models:optimize` then `npm run models:thumbnails`. The thumbnail script uses local Chromium, creates 672 × 432 WebP renders for the house index and renders the first model at 1344 × 864 for the Work page (`public/models/LIFTA_cover.webp`). Override `CHROMIUM_PATH` if needed. These commands regenerate derivatives for every configured record. [The size manifest](docs/lifta-models.json) includes SHA-256 checksums of the untouched originals.
 4. Review the result. `view` is the initial azimuth and elevation in degrees. The viewer applies node transforms, centers X and Z on the bounds and moves the lowest Y to zero. Optional `entry` is a feet position in this normalized coordinate frame. Omit it for automatic placement. For topographic models, verify entry on an actual accessible surface. The solver checks clearance before use.
 5. Run `npm run models:check`, `npm run build` and `npm run test:viewer`. Update the expected ID list in the regression test when intentionally changing the eight-building collection.
 
@@ -140,7 +150,7 @@ The selected cases are Lifta, the archival reconstruction film, Visualising Saff
 - `#/`: spatial constellation and accessible Index.
 - `#/work`: curated project collection.
 - `#/practice/documentation`, `#/practice/curation`, `#/practice/artworks`: practice areas.
-- `#/work/lifta` opens the viewer and resolves to `#/work/lifta/models/1`. Links to individual models and drawing sheets work independently.
+- `#/work/lifta` opens the village survey, with its index at `#/work/lifta/houses`. Links to individual models, tours and drawing sheets work independently.
 - `#/work/archival-reconstruction`: “Reconstructing absence,” supplied film and particle study.
 - `#/work/a-place-remembered`: the separate grandmother-memory project introduction.
 - `#/work/<slug>`: other case narratives, process disclosures, credits and sources.
@@ -155,7 +165,7 @@ The supplied `take-1.mp4` is a four-second silent reconstruction film. Its parti
 
 `Recreation.zip` exceeds the attachment transfer limit of 32 MiB and remains unreviewed. The Windows folders `D:\PORTFOLIO-WEBSITE` and `D:\LIFTA_MUHAMMED` are not mounted in Cloud. No grandmother recording, selected artwork, or source 3D model from those locations is included yet. Selected, explicitly identified public OpenVL photographs are bundled with provenance and credit. No individual photographic authorship or blanket reuse license is asserted.
 
-The original Lifta photographs and provenance notes remain in the repository. The current Lifta route loads only the viewer and its assets.
+The village cover comes from the OpenVL Nira survey preview. The point effect uses its image pixels. The two field note photographs and the survey cover are credited in `docs/LIFTA-MEDIA-PROVENANCE.json`.
 
 Personal LinkedIn returned HTTP 999. The public OpenVL company page, official website, project narrative, exhibition programme and Rijksmuseum interview provided the available research. Exact individual production credits, the relationship of “Sheikh Mohammed” to the other projects, and selected media remain to be confirmed.
 

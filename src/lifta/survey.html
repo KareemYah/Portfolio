@@ -1,0 +1,65 @@
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="ne" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v18M4 13l8 8 8-8"/></symbol>
+</defs></svg>
+<div>
+<section class="hero" id="village" tabindex="-1" aria-labelledby="title">
+  <div class="plate">
+    <img width="1200" height="569" fetchpriority="high" alt="Stone houses and terraces on the hillside of Lifta, from OpenVL’s three-dimensional survey.">
+    <canvas aria-hidden="true"></canvas>
+  </div>
+  <header class="bar">
+    <a class="brand" href="#/work" title="Back to portfolio"><b>karim<i>•</i></b><small>Documentation</small></a>
+    <div class="controls">
+      <button class="sound" aria-label="Sound" aria-pressed="false" title="Play ambient sound"><i aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i><span>Sound off</span></button>
+      <button class="note" aria-haspopup="dialog">Field note <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button>
+    </div>
+  </header>
+  <div class="title"><div class="meta">Jerusalem &nbsp; / &nbsp; OpenVL</div><h1 id="title">Lifta</h1><p class="credit">The village survey</p></div>
+  <div class="lower">
+    <div class="reveal" hidden>
+      <button aria-label="Show point interpretation" title="Point study based on the survey image">Points</button>
+      <div class="track"><span class="knob" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12h20M7 7l-5 5 5 5M17 7l5 5-5 5"/></svg></span><input type="range" id="reveal" min="0" max="1000" value="760" aria-label="Reveal the survey image or its point interpretation"></div>
+      <button aria-label="Show the survey image">Image</button>
+    </div>
+    <div class="foot"><button class="visit" aria-haspopup="dialog">Explore the village <svg aria-hidden="true"><use href="#ne"/></svg></button>
+      <a class="jump" href="#/work/lifta/houses">Eight houses <svg aria-hidden="true"><use href="#down"/></svg></a>
+    </div>
+  </div>
+</section>
+<section id="houses" tabindex="-1" aria-labelledby="houses-title">
+  <div class="row"><h2 id="houses-title">Eight houses</h2><span class="meta">8 models &nbsp;/&nbsp; 8 tours &nbsp;/&nbsp; 90 drawings</span></div>
+  <div class="tiles"></div>
+  <div class="notes"><a href="#/work/lifta">↑ Village survey</a><span>OpenVL · Lifta, Jerusalem</span></div>
+</section>
+</div>
+<dialog id="survey" aria-labelledby="villageTitle">
+  <header class="viewerbar">
+    <button class="back" autofocus><svg aria-hidden="true"><use href="#down"/></svg> Lifta</button>
+    <h2 id="villageTitle">Village survey</h2>
+    <button class="survey-houses">Eight houses <svg aria-hidden="true"><use href="#down"/></svg></button>
+  </header>
+  <div class="screen">
+    <div id="still" tabindex="0" aria-label="Village survey still. Drag or use arrow keys to pan. Plus and minus zoom."><img alt="Lifta, looking across the valley" draggable="false"></div>
+    <div class="survey-bottom">
+     <div class="overview" aria-hidden="true"><img alt="" draggable="false"><span></span></div>
+     <div class="scaleTools"><button aria-label="Zoom out">−</button><output>100%</output><button aria-label="Zoom in">+</button></div>
+     <a class="open-nira" href="https://openvl.nira.app/a/zAANKHONT7yhUbLhQpMHwQ/1" target="_blank" rel="noopener" aria-label="Open the 3D survey in Nira in a new tab"><span>Explore 3D in Nira</span><svg aria-hidden="true"><use href="#ne"/></svg></a>
+    </div>
+  </div>
+</dialog>
+<dialog id="field" aria-labelledby="field-title">
+ <div class="sheet">
+  <div class="bar"><span>Lifta &nbsp; / &nbsp; Field note</span><button class="close" autofocus>Close <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
+  <div class="study">
+    <div><div class="meta">OpenVL &nbsp; / &nbsp; Jerusalem</div><h2 id="field-title">The same façade</h2><p>For nearly a year, our team documented Lifta from the air and on the ground. Move the line across the two pairs of windows. Where the wall has fallen, you can see the arches behind it.</p></div>
+    <figure><div class="compare">
+      <img alt="After partial collapse, the arches behind the wall are visible." data-file="lifta-facade-loss.webp" width="800" height="451">
+      <img class="intact" alt="The standing stone façade with two paired windows." data-file="lifta-facade-standing.webp" width="800" height="451">
+      <div class="handle" aria-hidden="true"><b>↔</b></div>
+      <input type="range" min="0" max="100" value="55" aria-label="Compare the standing façade with the same façade after partial collapse">
+    </div><figcaption><span>Standing façade</span><span>After partial collapse</span></figcaption></figure>
+  </div>
+  <div class="stats"><a href="https://story.open-vl.com/" target="_blank" rel="noopener">Photographic comparison by OpenVL ↗</a><span>LiDAR and aerial photogrammetry</span><span>346.57 million triangles &nbsp; / &nbsp; 56.91 gigapixels of textures</span></div>
+ </div>
+</dialog>

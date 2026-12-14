@@ -119,5 +119,15 @@
       "credit": "OpenVL — official project presentation",
       "relationship_to_project": "Explicitly identified as Lifta by the official presentation caption/alt text"
     }
-  ]
+  ],
+  "village_survey": {
+    "review_date": "2026-12-14",
+    "path": "public/media/lifta/village.webp",
+    "source_page": "https://openvl.nira.app/a/zAANKHONT7yhUbLhQpMHwQ/1",
+    "credit": "OpenVL · Lifta Historical Landmark Jerusalem",
+    "source_sha256": "e8e90642ff8f7d0edac441bae1ff7320ada801f79e5db2fa688edc0af7659171",
+    "sha256": "2d35b01b4e7e983bda1dc255c0bbaa66d18748932119a14b5c63eb2fa5a8d3f6",
+    "derivation": "Shared preview image encoded as 1200 × 569 WebP at quality 94. The point study samples colors from this still. The measured geometry remains in Nira.",
+    "house_renders": "Rendered from the eight supplied building models with scripts/thumbnails.mjs. No georeferenced positions are inferred."
+  }
 }
