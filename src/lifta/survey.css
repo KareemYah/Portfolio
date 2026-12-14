@@ -358,6 +358,7 @@ figcaption {
   font-size: 13px;
 }
 .stats a { border-bottom: 1px solid var(--line); padding-bottom: 2px; color: var(--paper); }
+.stats a svg { width: 1em; height: 1em; }
 
 /* Survey still, overview and Nira link */
 #survey[open] {
