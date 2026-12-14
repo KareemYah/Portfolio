@@ -1,6 +1,6 @@
 # Karim Yehia — Portfolio
 
-Version B connects digital documentation, curation and museology, and selected artworks through a Three.js constellation, photographic journeys and conventional project navigation. Built with Vite, JavaScript, CSS and an original Web Audio soundscape; fonts and selected project media are bundled locally.
+Version B connects digital documentation, curation and museology, and selected artworks through a Three.js constellation, an interactive architectural viewer and conventional project navigation. Built with Vite, JavaScript, CSS and an original Web Audio soundscape; fonts and selected project media are bundled locally.
 
 Version B is published at [kareemyah.github.io/Portfolio](https://kareemyah.github.io/Portfolio/). Version A remains available at [Portfolio/version-a](https://kareemyah.github.io/Portfolio/version-a/), on branch `version-a`, and at tag `version-a-v1`.
 
@@ -10,16 +10,16 @@ The Version B snapshot before the galaxy and sound upgrade is tagged `version-b-
 
 - Choose **Enter with sound** or **Enter quietly**. The original synthesized score starts only after an explicit sound gesture; mute and volume stay available across routes. Hidden pages suspend audio. Returning to the site never implies permission to autoplay.
 - Selecting a constellation node makes a short camera flight directly into its destination. Escape or Reset cancels the flight. Crossing meteors and nebula light share the existing pause control.
-- Lifta opens with four photographs in depth. Native scrolling and touch swipes move the camera through them; chapter buttons provide a keyboard-accessible alternative. Reduced motion and short viewports present the four images as ordinary static figures, keeping every caption and control reachable. WebGL loss retains an image-based journey.
+- Lifta opens directly on Model 01 in Orbit mode. The Work and Documentation links use a rendering of the same building. No photo sequence or article precedes the model.
 - The project collection and case studies include captioned OpenVL photographs; the supplied archival-reconstruction film retains playback, scrubbing and its particle treatment.
 
 `docs/EXPERIENCE-MASTER-PROMPT.md` records the owner's brief in columns and the execution prompt. `docs/SPATIAL-ART-DIRECTION.md` records the research and official technical references.
 
 ## Lifta architectural viewer
 
-On the [Lifta page](https://kareemyah.github.io/Portfolio/#/work/lifta) choose **Explore 3D models** or [open the viewer](https://kareemyah.github.io/Portfolio/#/work/lifta/models/1) directly. [Sections A & B](https://kareemyah.github.io/Portfolio/#/work/lifta/models/1/drawings/5) open inside the same site. The direct route is `#/work/lifta/models/1`. Changing the number selects a different building. The first model is loaded on entry to the viewer. One neighbor is fetched after the first frame, unless the tab is hidden or data saving or a 2G connection is detected. Ordinary portfolio routes do not load the GLBs. The model picker replaces the current hash, so browser Back can return to Lifta in one step.
+[Open Lifta](https://kareemyah.github.io/Portfolio/#/work/lifta) to start with Model 01. [Sections A & B](https://kareemyah.github.io/Portfolio/#/work/lifta/models/1/drawings/5) open inside the same site. The direct route is `#/work/lifta/models/1`. Changing the number selects a different building. The first model is loaded on entry to the viewer. One neighbor is fetched after the first frame, unless the tab is hidden or data saving or a 2G connection is detected. Ordinary portfolio routes do not load the GLBs. The model picker updates the current link in place. The back arrow returns to the originating portfolio view or to Work for direct visits.
 
-Install with Node 22.13+ or Node 24 and `npm ci`. Start the local server with `npm run dev`. A direct viewer visit starts silently. The standard portfolio entrance and four Lifta photographs remain available.
+Install with Node 22.13+ or Node 24 and `npm ci`. Start the local server with `npm run dev`. A direct viewer visit starts silently.
 
 | Mode | Controls |
 | --- | --- |
@@ -33,7 +33,7 @@ Escape leaves first person. If Drawings is open, Escape closes it first. R or Re
 
 1. Place a static, Y-up GLB in `assets-source/`, for example `assets-source/LIFTA_9.glb`. Retain the source transforms so glTF metres are correct. Keep raw files outside `public/`.
 2. Add a record to [src/data/models.json](src/data/models.json). Use a unique positive integer ID and set `glb` and `thumbnail` to matching paths relative to `public/`. The first item sets the first tile. In the example below remove the PDF and hotspot entries until the file exists.
-3. Run `npm run models:optimize` then `npm run models:thumbnails`. The thumbnail script uses local Chromium. Override `CHROMIUM_PATH` if needed. These commands regenerate derivatives for every configured record. [The size manifest](docs/lifta-models.json) includes SHA-256 checksums of the untouched originals.
+3. Run `npm run models:optimize` then `npm run models:thumbnails`. The thumbnail script uses local Chromium and also renders the first model at 1344 × 864 for the Work page (`public/models/LIFTA_cover.webp`). Override `CHROMIUM_PATH` if needed. These commands regenerate derivatives for every configured record. [The size manifest](docs/lifta-models.json) includes SHA-256 checksums of the untouched originals.
 4. Review the result. `view` is the initial azimuth and elevation in degrees. The viewer applies node transforms, centers X and Z on the bounds and moves the lowest Y to zero. Optional `entry` is a feet position in this normalized coordinate frame. Omit it for automatic placement. For topographic models, verify entry on an actual accessible surface. The solver checks clearance before use.
 5. Run `npm run models:check`, `npm run build` and `npm run test:viewer`. Update the expected ID list in the regression test when intentionally changing the eight-building collection.
 
@@ -111,7 +111,7 @@ npm run build
 npm test
 ```
 
-Tests use Playwright with `/usr/bin/chromium` (override with `CHROMIUM_PATH`). The suite starts its own production preview on port 3001. It covers curated navigation, mobile layout, keyboard access, reduced motion, camera flight/cancellation, zoom/orbit/reset, touch pinch and native swipes, WebGL context recovery, four-image progression, photograph decoding, film playback/seeking, particle controls, sound entry/mute/volume, process disclosures, and the preview-host boundary. Screenshots are written to ignored `test-results/`.
+Tests use Playwright with `/usr/bin/chromium` (override with `CHROMIUM_PATH`). The suite starts its own production preview on port 3001. It covers curated navigation, mobile layout, keyboard access, reduced motion, camera flight/cancellation, zoom/orbit/reset, touch pinch, WebGL context recovery, direct Lifta entry, viewer exits, photograph decoding, film playback/seeking, particle controls, sound entry/mute/volume, process disclosures, and the preview-host boundary. Screenshots are written to ignored `test-results/`.
 
 ## Content and evidence
 
@@ -132,7 +132,7 @@ The selected cases are Lifta, the archival reconstruction film, Visualising Saff
 - `#/`: spatial constellation and accessible Index.
 - `#/work`: curated project collection.
 - `#/practice/documentation`, `#/practice/curation`, `#/practice/artworks`: practice areas.
-- `#/work/lifta`: photographic journey and project text, both linked to the integrated viewer. The OpenVL archive link remains in the credits.
+- `#/work/lifta` opens the viewer and resolves to `#/work/lifta/models/1`. Links to individual models and drawing sheets work independently.
 - `#/work/archival-reconstruction`: “Reconstructing absence,” supplied film and particle study.
 - `#/work/a-place-remembered`: the separate grandmother-memory project introduction.
 - `#/work/<slug>`: other case narratives, process disclosures, credits and sources.
@@ -145,9 +145,9 @@ Drag to orbit the constellation, wheel/pinch to zoom, and select a node for a de
 
 The supplied `take-1.mp4` is a four-second silent reconstruction film. Its particle treatment is derived from an image, not the underlying 3D model. It has not been assigned to Lifta, Sheikh Mwanis or the grandmother project. The Rijksmuseum interview informs the broader philosophy; it is not evidence identifying the film's subject.
 
-`Recreation.zip` exceeds the attachment transfer limit of 32 MiB and remains unreviewed. The Windows folders `D:\PORTFOLIO-WEBSITE` and `D:\LIFTA_MUHAMMED` are not mounted in Cloud. No grandmother recording, selected artwork, or source 3D model from those locations is included yet. Selected, explicitly identified public OpenVL photographs are bundled with provenance and credit. No individual photographic authorship or blanket reuse license is asserted. The external Lifta model is linked and may require sign-in; its underlying data has not been downloaded.
+`Recreation.zip` exceeds the attachment transfer limit of 32 MiB and remains unreviewed. The Windows folders `D:\PORTFOLIO-WEBSITE` and `D:\LIFTA_MUHAMMED` are not mounted in Cloud. No grandmother recording, selected artwork, or source 3D model from those locations is included yet. Selected, explicitly identified public OpenVL photographs are bundled with provenance and credit. No individual photographic authorship or blanket reuse license is asserted.
 
-The Lifta camera journey is an artistic arrangement of photographs, not a measured 3D reconstruction. The final two images are states from the same 800×451 comparison; dates and the cause of collapse are not established by that source.
+The original Lifta photographs and provenance notes remain in the repository. The current Lifta route loads only the viewer and its assets.
 
 Personal LinkedIn returned HTTP 999. The public OpenVL company page, official website, project narrative, exhibition programme and Rijksmuseum interview provided the available research. Exact individual production credits, the relationship of “Sheikh Mohammed” to the other projects, and selected media remain to be confirmed.
 

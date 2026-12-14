@@ -5,11 +5,9 @@ import '@fontsource/manrope/latin-500.css';
 import '@fontsource/manrope/latin-700.css';
 import '@fontsource/manrope/latin-800.css';
 import './style.css';
-import liftaModels from './data/models.json';
 import './constellation.css';
 import { mountConstellation } from './constellation.js';
 import { mountMemory } from './memory.js';
-import { mountImageJourney } from './journey.js';
 import { mountSoundscape } from './soundscape.js';
 import { profile, projects, practiceAreas } from './content.js';
 import { renderPracticeIndex, renderCuratedProject } from './practice.js';
@@ -22,6 +20,7 @@ const escape = (value) => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','
 const safeUrl = (value) => /^(https?:\/\/|\/[^/])/.test(value) ? escape(value) : '';
 let view = 'map';
 let stopScene = () => {};
+let viewerReturn = '#/work';
 
 function title(label, text, cls = '') {
   return `<div class="spec-frame ${cls}" data-spec="${escape(label)}"><h1>${text}</h1><span class="spec-size" aria-hidden="true"></span></div>`;
@@ -98,28 +97,28 @@ function render() {
   stopScene();stopScene=()=>{};
   const route=location.hash.slice(1) || '/';
   const home=route==='/';
+  const lifta=/^\/work\/lifta(?:\/models(?:\/(\d+)(?:\/(drawings)(?:\/(\d+)(?:\/(\d+))?)?)?)?)?\/?$/.exec(route);
+  if(!lifta) viewerReturn='#'+route;
   document.body.className=home?'theme-dark':'theme-light';
   renderHeader(route);renderFooter(home);
   let pageTitle='A world of memory';
   if(home)renderHome();
   else if(route==='/work'){stopScene=renderPracticeIndex(main)||(()=>{});pageTitle='Selected work';document.body.classList.add('theme-practice');}
   else if(route.startsWith('/practice/') && practiceAreas.some(a=>route===`/practice/${a.id}`)){const area=practiceAreas.find(a=>route===`/practice/${a.id}`);stopScene=renderPracticeIndex(main,area.id)||(()=>{});pageTitle=area.title;document.body.classList.add('theme-practice');}
-  else if(/^\/work\/lifta\/models(?:\/\d+(?:\/drawings(?:\/\d+(?:\/\d+)?)?)?)?$/.test(route)){
-    const parts=route.split('/');
-    const initialSheet=parts[5]==='drawings'?{page:Number(parts[6])||1,pdf:Number(parts[7])||0}:null;
+  else if(lifta){
+    const [,modelId,drawings,page,pdf]=lifta;
+    const initialSheet=drawings?{page:Number(page)||1,pdf:Number(pdf)||0}:null;
     pageTitle='Lifta · 3D models';
     document.body.className='theme-models';
-    const chosen=liftaModels.find(m=>String(m.id)===route.split('/')[4]) || liftaModels[0];
-    main.innerHTML=`<div role="status" class="viewer-start"><img width="224" height="144" fetchpriority="high" src="${import.meta.env.BASE_URL+escape(chosen.thumbnail)}" alt="">Lifta · ${escape(chosen.title)}</div>`;
+    main.innerHTML='<div class="viewer-start"><progress aria-label="Loading 3D viewer"></progress></div>';
     let cancelled=false,dispose;
     stopScene=()=>{cancelled=true;dispose?.();};
     import('./viewer/index.js').then(({mountViewer})=>{
-      if(!cancelled)dispose=mountViewer(main,parts[4],initialSheet);
+      if(!cancelled)dispose=mountViewer(main,modelId,initialSheet,viewerReturn);
     }).catch(()=>{
-      if(!cancelled)main.innerHTML='<div class="viewer-start">Viewer unavailable. <a href="#/work/lifta">Back to Lifta</a></div>';
+      if(!cancelled)main.innerHTML=`<div class="viewer-start">Viewer unavailable. <a href="${escape(viewerReturn)}">Back to portfolio</a></div>`;
     });
   }
-  else if(route==='/work/lifta'){stopScene=mountImageJourney(main,projects.find(p=>p.slug==='lifta'));pageTitle='Lifta';document.body.classList.add('theme-journey');}
   else if(route==='/memory' || route==='/work/archival-reconstruction'){stopScene=mountMemory(main);pageTitle='Reconstructing absence';document.body.classList.add('theme-memory');}
   else if(route==='/about'){renderAbout();pageTitle='About';document.body.classList.add('theme-editorial');}
   else if(route==='/contact'){renderContact();pageTitle='Contact';document.body.classList.add('theme-editorial');}

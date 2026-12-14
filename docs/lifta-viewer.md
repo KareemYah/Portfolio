@@ -4,7 +4,7 @@
 
 ## Integration
 
-The existing Vite application uses plain JavaScript, Three.js, CSS, local DM Sans and Manrope fonts and hash routing. The viewer uses these and the existing Lifta journey. Choose **Explore 3D models** in that journey, or open `#/work/lifta/models/1` directly in the running site. The viewer replaces the photography view while active and disposes its canvas when leaving. The original journey is accessible with the back arrow. Model numbers follow the upload names. The orientation dial is relative to the model axes.
+The existing Vite application uses plain JavaScript, Three.js, CSS, local DM Sans and Manrope fonts and hash routing. Selecting Lifta from the constellation, Index, Work or Documentation opens the full-screen viewer in Orbit mode. `#/work/lifta` resolves to `#/work/lifta/models/1` without adding a history entry. The arrow returns to the originating view, with Work as the default for an external link. Leaving the viewer disposes its canvas. Model numbers follow the upload names. The orientation dial is relative to the model axes.
 
 ## Model preparation
 

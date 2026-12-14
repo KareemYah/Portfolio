@@ -2,7 +2,7 @@
 
 ## Direction
 
-Design and build Karim Yehia’s portfolio as a cinematic journey through places, evidence, and memory. Combine restrained cosmic motion, an original ambient score, and authentic project media. Selecting a constellation node should feel like travelling into its destination, without an intermediate information card. Lifta unfolds through four image-led passages controlled by scrolling or swiping. Prioritise image quality, composition, smooth movement, and readable typography. Keep sound optional, support mobile and reduced motion, and preserve Version A.
+Design and build Karim Yehia’s portfolio as a cinematic journey through places, evidence, and memory. Combine restrained cosmic motion, an original ambient score, and authentic project media. Selecting a constellation node should feel like travelling into its destination, without an intermediate information card. Lifta opens on the first interactive 3D building. Keep the view free of introductions, photographs and project essays. Prioritise image quality, composition, smooth movement, and readable typography. Keep sound optional, support mobile and reduced motion, and preserve Version A.
 
 | Experience | Creative intention | Implementation and acceptance |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ Design and build Karim Yehia’s portfolio as a cinematic journey through places
 | Score | Eerie, spacious, slowly undulating instrumental ambience | Original Web Audio synthesis, gentle attack/release, persistent mute and volume controls; no audible playback before an explicit gesture |
 | Universe | Constellations suspended in a living night sky | Three.js depth, restrained atmospheric glow, sparse crossing meteors, pause control and reduced-motion support |
 | Navigation | Fly into another galaxy | A short continuous camera journey to the selected node, then its destination; no intervening detail card; reset/Escape can cancel |
-| Lifta | Encounter the place before reading about it | Four genuine visual passages, with scroll-driven depth, image transitions, chapter navigation and a readable project account below |
+| Lifta | Start by exploring the architecture | Open Model 01 in Orbit. Keep the eight buildings and Drawings accessible in the same view. |
 | Touch | The same journey in the hand | Natural vertical scrolling/swiping, no scroll trap, appropriately sized controls and bounded rendering cost |
 | Evidence | Photography and film carry the story | Use identifiable project imagery and the supplied archival-reconstruction film; preserve credits and distinguish project subjects |
 | Collection | A visually rich body of work | Photograph-led project covers and prominent case-study media wherever genuine material is available |
@@ -22,4 +22,4 @@ The Cloud workspace does not mount the owner’s Windows `D:` folders. Inventory
 
 ## Delivery
 
-Build with the `/Portfolio/` GitHub Pages base. Verify image decoding, film playback, sound activation and mute, flight completion/cancellation, scroll progression, native mobile interaction, reduced-motion behavior, cleanup and unchanged Version A assets. Publish the improved Version B to the existing `gh-pages` destination once checks pass. Record any actual media limitations alongside the result.
+Build with the `/Portfolio/` GitHub Pages base. Verify image decoding, film playback, sound activation and mute, flight completion/cancellation, direct model entry, drawing links, native mobile interaction, reduced-motion behavior, cleanup and unchanged Version A assets. Publish the improved Version B to the existing `gh-pages` destination once checks pass. Record any actual media limitations alongside the result.

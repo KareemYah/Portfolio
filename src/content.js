@@ -27,29 +27,9 @@ const mediaPath = name => `${import.meta.env.BASE_URL}media/${name}`;
 
 export const projects = [
   {
-    slug:'lifta',number:'01',title:'Lifta',area:'documentation',kind:'case',statusLabel:'Flagship project',
-    cover:mediaPath('lifta/lifta-landscape.webp'),coverAlt:'Stone houses among the terraces and vegetation of Lifta',
-    journey:[
-      {src:mediaPath('lifta/lifta-landscape.webp'),title:'A place that remains',alt:'Stone houses among the terraces and vegetation of Lifta',caption:'Stone, terraces, and vegetation. A surviving place, recorded in OpenVL’s field imagery.'},
-      {src:mediaPath('lifta/lifta-scanning.webp'),title:'The act of recording',alt:'A laser scanner beside surviving stone architecture in Lifta',caption:'Laser scanning among the stone buildings. Looking closely becomes a way of preserving a record.'},
-      {src:mediaPath('lifta/lifta-facade-standing.webp'),title:'A facade, held in time',alt:'The standing Lifta facade from OpenVL’s photographic comparison',caption:'The standing facade in OpenVL’s photographic comparison. The capture date is not supplied.'},
-      {src:mediaPath('lifta/lifta-facade-loss.webp'),title:'What the record holds',alt:'The same Lifta facade after partial collapse, from the same photographic comparison',caption:'The second state of that same comparison: a partially collapsed facade. A record can outlast what it records.'},
-    ],
-    summary:'A record of architecture that remains. Spatial documentation becomes an invitation to look, study, and preserve.',
-    context:'Lifta, Jerusalem, was an early site in OpenVL’s development of a documentation workflow. The initiative’s account describes recording 300 m² using LiDAR and aerial photogrammetry.',
-    contribution:openvlRole,
-    method:'Laser measurements and overlapping aerial photographs informed the spatial record. Surveyors, engineers, and architectural offices supported the work with scanning services.',
-    result:'Move through eight buildings in Lifta, then open their plans and sections to see how the rooms, stairways and vaulted spaces fit together.',
-    location:'Lifta, Jerusalem',
-    collaborators:['OpenVL','Surveyors, engineers, and architectural offices'],
-    sources:[story,{label:'OpenVL — archive links',url:'https://linktr.ee/OpenVL'},
-      {label:'OpenVL — Lifta on Nira',url:'https://openvl.nira.app/a/zAANKHONT7yhUbLhQpMHwQ/1'}],
-    modelViewer:{label:'Open 3D viewer',note:'Choose Drawings for the full set of plans, elevations and sections. Select a marker on a building to open its sections.'},
-    steps:[
-      {title:'Capture',text:'LiDAR and aerial photogrammetry record the building’s shape and surface. OpenVL describes 300 m² documented at Lifta.'},
-      {title:'Process',text:'Spatial data is aligned, optimised, and preserved as part of the documentation workflow.'},
-      {title:'Share',text:'A model and its site resources open the record to exploration, architectural research, and preservation.'},
-    ],
+    slug:'lifta',number:'01',title:'Lifta',area:'documentation',kind:'case',
+    summary:'8 models · 90 drawings',
+    cover:`${import.meta.env.BASE_URL}models/LIFTA_cover.webp`,
   },
   {
     slug:'archival-reconstruction',number:'02',title:'Reconstructing absence',area:'documentation',kind:'film',

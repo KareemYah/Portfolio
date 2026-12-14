@@ -1,5 +1,12 @@
 # Changes
 
+## Version B · Direct Lifta entry · 14 December 2026
+
+- Selecting Lifta opens the first 3D building immediately. Removed the photo sequence and project essay from this path.
+- Updated the Work and Documentation listings with a rendering of Model 01.
+- The loading bar stays visible while the first 3D frame renders. The Sections marker appears with the building.
+- The viewer arrow returns to the originating page. Existing model and drawing links remain valid.
+
 ## Version B · Lifta viewer · 14 December 2026
 
 - Added a full-screen 3D viewer reachable from the existing Lifta photographic journey. All eight original GLBs are retained separately from the optimized web copies.

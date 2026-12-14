@@ -190,6 +190,21 @@ export function createStage(canvas,{thumbnail=false,coarse=false,onDirty=()=>{}}
     renderer.render(scene,camera);
     dirty=false;
   }
+  // Submitting a draw can finish well before the building is visible. Only
+  // wait on the first frame of each model, without blocking input or animation.
+  async function firstFrameReady(){
+    const gl=renderer.getContext();
+    const fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+    if(!fence)return;
+    gl.flush();
+    const deadline=performance.now()+4000;
+    try{
+      while(!disposed&&!lost&&performance.now()<deadline){
+        await new Promise(resolve=>setTimeout(resolve,16));
+        if(gl.clientWaitSync(fence,0,0)!==gl.TIMEOUT_EXPIRED)break;
+      }
+    }finally{gl.deleteSync(fence);}
+  }
   function dispose(){
     disposed=true;
     clear();
@@ -198,7 +213,7 @@ export function createStage(canvas,{thumbnail=false,coarse=false,onDirty=()=>{}}
     [clay,line,wire,sun.shadow].forEach(o=>o.dispose());
     renderer.dispose();
   }
-  const stage={camera,scene,shift:0,dpr:globalThis.devicePixelRatio||1,apply,dispose,resize,sample,draw,toggleWire,
+  const stage={camera,scene,shift:0,dpr:globalThis.devicePixelRatio||1,apply,dispose,resize,sample,draw,firstFrameReady,toggleWire,
     get mesh(){return mesh},get dirty(){return dirty},
     context(on){lost=!on;dirty=true;renderer.shadowMap.needsUpdate=true;}};
   setQuality(1);

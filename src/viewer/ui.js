@@ -29,7 +29,7 @@ const copy={
   zoomIn:'Zoom in',zoomOut:'Zoom out',up:'Move up',down:'Move down',
   expand:'Full screen',shrink:'Exit full screen',
   prev:'Previous model',next:'Next model',
-  back:'Back to Lifta',help:'Navigation help',
+  back:'Back to portfolio',help:'Navigation help',
 };
 export const label=key=>copy[key];
 
@@ -40,7 +40,7 @@ export function shell(){
     <div class="lv-pins"></div>
     <header class="lv-head">
       <div class="lv-identity">
-        <a class="lv-icon-btn" href="#/work/lifta" data-action="back">${icon('back')}</a>
+        <a class="lv-icon-btn" href="#/work" data-action="back">${icon('back')}</a>
         <h1><span class="lv-site"></span><span class="lv-divider">/</span><span class="lv-model"></span></h1>
       </div>
       <div class="lv-modes" role="group">${['orbit','walk','fly'].map(name=>`<button data-mode-button="${name}" aria-pressed="${name==='orbit'}">${icon(name)}<span></span></button>`).join('')}</div>

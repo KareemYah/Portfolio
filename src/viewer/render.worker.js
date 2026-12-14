@@ -34,6 +34,7 @@ self.onmessage=async ({data:m})=>{
         c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
         stage.toggleWire(m.wire);
         stage.draw();
+        if(m.firstFrame)await stage.firstFrameReady();
         postMessage({type:'paint',id:m.id});
         break;
       }

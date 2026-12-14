@@ -24,7 +24,15 @@ function projectCard(project) {
 }
 
 function flagship(project) {
-  return `<article class="practice-flagship${localImage(project.cover)?' has-photo':''}"><a href="${projectHref(project)}">${localImage(project.cover)?`<img class="practice-flagship-photo" src="${localImage(project.cover)}" alt="${esc(project.coverAlt)}" loading="lazy">`: ''}<div class="practice-flagship-top"><span>${esc(project.number)} / FLAGSHIP PROJECT</span><span>${esc(project.location || 'Digital documentation')} ${arrow}</span></div><div class="practice-flagship-title"><h2>${esc(project.title)}</h2><span class="practice-flagship-mark" aria-hidden="true">${arrow}</span></div><div class="practice-flagship-bottom"><span class="practice-flagship-caption">A place.<br>A record.<br>A continuing memory.</span><div><p>${esc(project.summary)}</p><span class="practice-card-cta">Explore the project ${arrow}</span></div></div></a></article>`;
+  return `<article class="practice-flagship">
+    <a href="${projectHref(project)}">
+      <div>
+        <h2>${esc(project.title)}</h2>
+        <span class="practice-card-cta">Explore 3D models ${arrow}</span>
+      </div>
+      <img src="${localImage(project.cover)}" width="1344" height="864" alt="" decoding="async">
+    </a>
+  </article>`;
 }
 
 function creditsMarkup(project, sources) {
@@ -55,7 +63,6 @@ function projectMedia(project) {
 export function renderCuratedProject(container, project) {
   const area = areaFor(project.area);
   const sources = (project.sources || []).filter(source => externalUrl(source.url));
-  const viewer = project.modelViewer;
   const blocks = [
     ['The context', project.context],
     ['Role & context', project.contribution],
@@ -64,6 +71,6 @@ export function renderCuratedProject(container, project) {
   ].filter(([, text]) => text);
   const steps = project.steps || [];
   const next = projects[(projects.findIndex(item => item.slug === project.slug) + 1) % projects.length];
-  container.innerHTML = `<article class="practice-shell practice-detail"><a class="practice-back" href="#/work">← All work</a><header class="practice-detail-heading"><p class="practice-kicker">${esc(project.number)} / ${esc(area?.title || 'Selected project')} ${project.statusLabel ? `<span>${esc(project.statusLabel)}</span>` : ''}</p><h1>${esc(project.title)}</h1><p class="practice-detail-summary">${esc(project.summary)}</p><dl class="practice-facts">${project.location ? `<div><dt>Place</dt><dd>${esc(project.location)}</dd></div>` : ''}${project.dateLabel ? `<div><dt>Date / context</dt><dd>${esc(project.dateLabel)}</dd></div>` : ''}<div><dt>Practice</dt><dd>${esc(area?.shortTitle || area?.title || 'Digital documentation')}</dd></div></dl></header>${projectMedia(project)}<div class="practice-story">${blocks.map(([heading, text], index) => `<section class="practice-story-block"><span class="practice-small">${String(index + 1).padStart(2, '0')}</span><h2>${heading}</h2><p>${esc(text)}</p></section>`).join('')}</div>${steps.length ? `<section class="practice-process" aria-labelledby="practice-process-title"><div class="practice-section-heading"><p class="practice-small">Constructed work</p><h2 id="practice-process-title">From source to encounter.</h2><p>Follow the process, one layer at a time.</p></div><div class="practice-process-grid">${steps.map((step, index) => `<details class="practice-step"${index === 0 ? ' open' : ''}><summary><span class="practice-small">${String(index + 1).padStart(2, '0')}</span><span>${esc(step.title)}</span><span class="practice-step-toggle" aria-hidden="true">+</span></summary><p>${esc(step.text)}</p></details>`).join('')}</div></section>` : ''}${viewer ? `<section class="practice-viewer"><div><p class="practice-small">Models & drawings</p><h2>Explore the digital record.</h2><p>${esc(viewer.note)}</p></div><a href="${projectHref(project)}/models/1">${esc(viewer.label)} ${arrow}</a></section>` : ''}${creditsMarkup(project, sources)}${next && next !== project ? `<a class="practice-next" href="${projectHref(next)}"><span class="practice-small">Continue through the work</span><span>${esc(next.title)} ${arrow}</span></a>` : ''}</article>`;
+  container.innerHTML = `<article class="practice-shell practice-detail"><a class="practice-back" href="#/work">← All work</a><header class="practice-detail-heading"><p class="practice-kicker">${esc(project.number)} / ${esc(area?.title || 'Selected project')} ${project.statusLabel ? `<span>${esc(project.statusLabel)}</span>` : ''}</p><h1>${esc(project.title)}</h1><p class="practice-detail-summary">${esc(project.summary)}</p><dl class="practice-facts">${project.location ? `<div><dt>Place</dt><dd>${esc(project.location)}</dd></div>` : ''}${project.dateLabel ? `<div><dt>Date / context</dt><dd>${esc(project.dateLabel)}</dd></div>` : ''}<div><dt>Practice</dt><dd>${esc(area?.shortTitle || area?.title || 'Digital documentation')}</dd></div></dl></header>${projectMedia(project)}<div class="practice-story">${blocks.map(([heading, text], index) => `<section class="practice-story-block"><span class="practice-small">${String(index + 1).padStart(2, '0')}</span><h2>${heading}</h2><p>${esc(text)}</p></section>`).join('')}</div>${steps.length ? `<section class="practice-process" aria-labelledby="practice-process-title"><div class="practice-section-heading"><p class="practice-small">Constructed work</p><h2 id="practice-process-title">From source to encounter.</h2><p>Follow the process, one layer at a time.</p></div><div class="practice-process-grid">${steps.map((step, index) => `<details class="practice-step"${index === 0 ? ' open' : ''}><summary><span class="practice-small">${String(index + 1).padStart(2, '0')}</span><span>${esc(step.title)}</span><span class="practice-step-toggle" aria-hidden="true">+</span></summary><p>${esc(step.text)}</p></details>`).join('')}</div></section>` : ''}${creditsMarkup(project, sources)}${next && next !== project ? `<a class="practice-next" href="${projectHref(next)}"><span class="practice-small">Continue through the work</span><span>${esc(next.title)} ${arrow}</span></a>` : ''}</article>`;
   return () => {};
 }

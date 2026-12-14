@@ -6,11 +6,12 @@ import {navigation} from './navigation.js';
 import {shell,label,hint,icon} from './ui.js';
 import './viewer.css';
 
-export function mountViewer(container,requested,initialSheet){
+export function mountViewer(container,requested,initialSheet,backHref='#/work'){
   container.innerHTML=shell();
   const root=container.firstElementChild;
   const $=s=>root.querySelector(s);
   const $$=s=>[...root.querySelectorAll(s)];
+  $('[data-action="back"]').setAttribute('href',backHref);
   const canvas=$('canvas'), progress=$('progress'),loading=$('.lv-loading');
   const abort=new AbortController(), {signal}=abort;
   const downloads=createDownloads();
@@ -70,6 +71,7 @@ export function mountViewer(container,requested,initialSheet){
     if(status==='restored')select(current);
   });}
   catch{
+    if(!initialSheet)replaceHash(modelHash());
     localize();graphicsError();
     $('[data-action="retry"]').onclick=()=>location.reload();
     $('[data-action="docs"]').onclick=()=>documents();
@@ -151,14 +153,14 @@ export function mountViewer(container,requested,initialSheet){
     const frameSerial=serial;
     const finalFrame=root.dataset.transition==='painting';
     stage.paint(()=>{
-      if(frameSerial!==serial)return;
+      if(frameSerial!==serial||root.dataset.state==='error')return;
       root.dataset.position=snapshot;
       if(finalFrame&&root.dataset.transition==='painting')root.dataset.transition='idle';
       if(waitForFrame){
-        waitForFrame=false;loading.hidden=true;
+        waitForFrame=false;loading.hidden=true;$('.lv-pins').hidden=false;
         if(models.length>1)downloads.next(models[(current+1)%models.length].glb);
       }
-    },wasDrawing);
+    },wasDrawing,waitForFrame);
     updateGuides();
     wasDrawing=redraw;redraw=false;
   }
@@ -171,7 +173,7 @@ export function mountViewer(container,requested,initialSheet){
     wire.setAttribute('aria-pressed','false');root.dataset.wire='false';
     progress.hidden=false;progress.value=0;
     $('[data-action="retry"]').hidden=true;
-    loading.hidden=false;
+    loading.hidden=false;$('.lv-pins').hidden=true;
     localize();
     $('[data-pick][aria-pressed="true"]').scrollIntoView({block:'nearest',inline:'center',behavior:'instant'});
     try{

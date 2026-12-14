@@ -21,11 +21,12 @@ try{
     const {createStage,fitModel,decodeModel}=await import('/src/viewer/scene.js');
     const canvas=document.querySelector('canvas');
     const stage=createStage(canvas,{thumbnail:true});
-    stage.resize(224,144);
-    window.render=async (model,angles)=>{
+    window.render=async (model,angles,cover=false)=>{
+      const [width,height]=cover?[1344,864]:[224,144];
+      stage.resize(width,height);
       const geo=await decodeModel(await (await fetch('/'+model.glb)).arrayBuffer());
       return angles.map(view=>{
-        const {position,target}=fitModel(geo,view,stage.camera,202,125,144);
+        const {position,target}=fitModel(geo,view,stage.camera,width*202/224,height*125/144,height);
         stage.apply(geo,view);
         stage.camera.position.copy(position);
         stage.camera.lookAt(target);
@@ -34,8 +35,12 @@ try{
       });
     };
   });
+  const review=process.argv.includes('--review');
+  if(!review){
+    const cover=await page.evaluate(async model=>(await window.render(model,[model.view],true))[0],models[0]);
+    await writeFile('public/models/LIFTA_cover.webp',Buffer.from(cover,'base64'));
+  }
   for(const model of models){
-    const review=process.argv.includes('--review');
     const views=review?[[35,25],[135,25],[215,25],[320,25]]:[model.view];
     const results=await page.evaluate(([model,views])=>window.render(model,views),[model,views]);
     for(const [i,data] of results.entries()){

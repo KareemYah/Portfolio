@@ -2,6 +2,8 @@
 
 Research and design direction, 11 December 2026. This is a proposal for this portfolio, not a claim that one technique is universally the most beautiful. Official Three.js and MDN documentation was retrieved successfully for the references below. Numerical timings, palette, and artistic choices are design recommendations; performance targets require device testing.
 
+> **14 December update.** Lifta now opens directly on the 3D model. The four-image proposal below is retained for historical reference. See [Lifta viewer](lifta-viewer.md).
+
 ## Creative brief in columns
 
 | Visitor experience | Visual and sonic direction | Implementation and acceptance |

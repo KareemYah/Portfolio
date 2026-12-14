@@ -6,7 +6,14 @@ export function rendererFor(canvas,notify) {
   if (!canvas.transferControlToOffscreen || !globalThis.Worker) {
     const stage=createStage(canvas,{coarse});
     stage.load=decodeModel;
-    stage.paint=callback=>{stage.draw();callback();};
+    stage.paint=async(callback,active,firstFrame)=>{
+      stage.draw();
+      if(firstFrame){
+        stage.busy=true;
+        try{await stage.firstFrameReady();}finally{stage.busy=false;}
+      }
+      callback();
+    };
     return stage;
   }
   const worker=new Worker(new URL('./render.worker.js',import.meta.url),{type:'module'});
@@ -44,11 +51,11 @@ export function rendererFor(canvas,notify) {
     },
     toggleWire(value){wire=value;dirty=true;},
     sample(){},context(){},
-    paint(callback,active){
+    paint(callback,active,firstFrame){
       dirty=false;painting=true;disposePaint=callback;
       camera.updateMatrixWorld();
       worker.postMessage({type:'draw',id,position:camera.position.toArray(),rotation:camera.quaternion.toArray(),
-        projection:camera.projectionMatrix.toArray(),wire,active});
+        projection:camera.projectionMatrix.toArray(),wire,active,firstFrame});
     },
     dispose(){cancel();worker.terminate();stage.mesh?.geometry.dispose();material.dispose();}
   };
