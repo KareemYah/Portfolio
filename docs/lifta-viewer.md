@@ -8,7 +8,7 @@ The existing Vite application uses plain JavaScript, Three.js, CSS, local DM San
 
 ## Matterport tours
 
-The optional `matterportId` in each model record follows the owner's mapping. OpenVL's Matterport titles use different house numbers. Model 02 maps to House #4, 03 to #1, 04 to #7, 05 to #8, 07 to the Lifta village tour and 08 to #10. The village tour includes Arabic room labels supplied by the host.
+The optional `matterportId` in each model record follows the owner's mapping. OpenVL's Matterport titles use different house numbers. Model 01 maps to House #6, 02 to #4, 03 to #1, 04 to #7, 05 to #8, 06 to #9, 07 to the Lifta village tour and 08 to #10. The village tour includes Arabic room labels supplied by the host.
 
 Only the tour action or a direct `#/work/lifta/models/{id}/tour` link mounts an iframe. The embedded player uses `play=1` and `title=0` to start the selected space while keeping the portfolio model label. The external link retains the original URL. The parent viewer stops camera updates during the tour and discards the iframe on close or navigation. The 3D model button works even when focus is inside Matterport, where the host may handle Escape.
 

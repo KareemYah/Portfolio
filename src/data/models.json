@@ -4,6 +4,7 @@
     "title": "Model 01",
     "glb": "models/LIFTA_1.glb",
     "thumbnail": "models/LIFTA_1.webp",
+    "matterportId": "bMvfq6sY8Yp",
     "view": [
       29,
       20
@@ -183,6 +184,7 @@
     "title": "Model 06",
     "glb": "models/LIFTA_6.glb",
     "thumbnail": "models/LIFTA_6.webp",
+    "matterportId": "EB4faNSX9q1",
     "view": [
       32,
       22

@@ -16,8 +16,8 @@ const documentUrls = new Map(ids.map(id => [id, new URL(`docs/LIFTA_${id}.pdf`, 
 const modelAssets = new Set(assetUrls.values());
 const route = id => `${base}#/work/lifta/models/${id}`;
 const tourIds = new Map([
-  [2, 'iTfUjJMLTtF'], [3, '28YkEqiHrR2'], [4, '2fF6NNmFyqh'],
-  [5, '2uoXxTzweiF'], [7, 'LLHYFdbXBkh'], [8, '4Xrovh9ezoR'],
+  [1, 'bMvfq6sY8Yp'], [2, 'iTfUjJMLTtF'], [3, '28YkEqiHrR2'], [4, '2fF6NNmFyqh'],
+  [5, '2uoXxTzweiF'], [6, 'EB4faNSX9q1'], [7, 'LLHYFdbXBkh'], [8, '4Xrovh9ezoR'],
 ]);
 const tourUrl = id => `https://my.matterport.com/show/?m=${tourIds.get(id)}`;
 const embedUrl = id => `${tourUrl(id)}&title=0&play=1`;
@@ -483,7 +483,7 @@ test('model deep links and history preserve the selected tile, and leaving the v
   } finally { await session.close(); }
 });
 
-test('virtual tours are lazy, map to the six supplied Matterport IDs and are unavailable for Models 01 and 06', { timeout: 120000 }, async () => {
+test('virtual tours load on demand and match all eight supplied Matterport IDs', { timeout: 120000 }, async () => {
   const session = await openPage(), { page, diagnostics } = session;
   try {
     await stubTours(page);
@@ -493,14 +493,11 @@ test('virtual tours are lazy, map to the six supplied Matterport IDs and are una
     let opened = 0;
     for (const id of ids) {
       if (id !== 1) { await page.locator(`[data-pick="${id}"]`).click(); await ready(page, id); }
-      assert.equal(models.find(model => Number(model.id) === id).matterportId || null, tourIds.get(id) || null, `Model ${id}: configured tour ID`);
+      assert.equal(models.find(model => Number(model.id) === id).matterportId, tourIds.get(id), `Model ${id}: configured tour ID`);
       assert.equal(tourRequests(diagnostics).length, opened, `Selecting Model ${id} must not preload a tour`);
       assert.equal(await page.locator('dialog.lv-tour iframe').count(), 0);
       const button = page.locator('[data-action="tour"]');
-      if (!tourIds.has(id)) {
-        assert.equal(await button.isVisible(), false, `Model ${id} must not offer an unavailable tour`);
-        continue;
-      }
+      assert.equal(await page.locator(`[data-pick="${id}"] .lv-i-tour`).count(), 1, `Model ${id}: tour marker`);
       assert.equal(await page.locator('.lv-head').getByRole('button', { name: 'Virtual tour', exact: true }).isVisible(), true);
       const historyLength = await page.evaluate(() => history.length);
       const canvas = await page.locator('.lv-canvas').elementHandle();

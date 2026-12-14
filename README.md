@@ -31,7 +31,7 @@ Escape leaves first person. If Drawings is open, Escape closes it first. R or Re
 
 ### Virtual tours
 
-Models 02, 03, 04, 05, 07 and 08 have a gold panorama symbol on their thumbnails. Select the model and choose **Virtual tour** beside **Drawings**. Choose **3D model** to return to the same view. The top-right link opens the original Matterport tour in a separate tab.
+All eight Lifta models have a virtual tour, marked by a gold panorama symbol on each thumbnail. Select the model and choose **Virtual tour** beside **Drawings**. Choose **3D model** to return to the same view. The top-right link opens the original Matterport tour in a separate tab.
 
 Copy the address while a tour is open to share it directly, for example [Model 02](https://kareemyah.github.io/Portfolio/#/work/lifta/models/2/tour). A direct tour link defers the building download until someone returns to 3D. Regular model links make no requests to Matterport until the tour opens.
 
