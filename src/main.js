@@ -97,7 +97,7 @@ function render() {
   stopScene();stopScene=()=>{};
   const route=location.hash.slice(1) || '/';
   const home=route==='/';
-  const lifta=/^\/work\/lifta(?:\/models(?:\/(\d+)(?:\/(drawings)(?:\/(\d+)(?:\/(\d+))?)?)?)?)?\/?$/.exec(route);
+  const lifta=/^\/work\/lifta(?:\/models(?:\/(\d+)(?:\/(tour|drawings(?:\/\d+(?:\/\d+)?)?))?)?)?\/?$/.exec(route);
   if(!lifta) viewerReturn='#'+route;
   document.body.className=home?'theme-dark':'theme-light';
   renderHeader(route);renderFooter(home);
@@ -106,15 +106,16 @@ function render() {
   else if(route==='/work'){stopScene=renderPracticeIndex(main)||(()=>{});pageTitle='Selected work';document.body.classList.add('theme-practice');}
   else if(route.startsWith('/practice/') && practiceAreas.some(a=>route===`/practice/${a.id}`)){const area=practiceAreas.find(a=>route===`/practice/${a.id}`);stopScene=renderPracticeIndex(main,area.id)||(()=>{});pageTitle=area.title;document.body.classList.add('theme-practice');}
   else if(lifta){
-    const [,modelId,drawings,page,pdf]=lifta;
-    const initialSheet=drawings?{page:Number(page)||1,pdf:Number(pdf)||0}:null;
+    const [,modelId,detail='']=lifta;
+    const [panel,page,pdf]=detail.split('/');
+    const initialPanel=panel==='drawings'?{page:Number(page)||1,pdf:Number(pdf)||0}:panel;
     pageTitle='Lifta · 3D models';
     document.body.className='theme-models';
     main.innerHTML='<div class="viewer-start"><progress aria-label="Loading 3D viewer"></progress></div>';
     let cancelled=false,dispose;
     stopScene=()=>{cancelled=true;dispose?.();};
     import('./viewer/index.js').then(({mountViewer})=>{
-      if(!cancelled)dispose=mountViewer(main,modelId,initialSheet,viewerReturn);
+      if(!cancelled)dispose=mountViewer(main,modelId,initialPanel,viewerReturn);
     }).catch(()=>{
       if(!cancelled)main.innerHTML=`<div class="viewer-start">Viewer unavailable. <a href="${escape(viewerReturn)}">Back to portfolio</a></div>`;
     });

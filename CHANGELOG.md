@@ -1,5 +1,10 @@
 # Changes
 
+## Version B · Lifta virtual tours · 14 December 2026
+
+- Added on-demand Matterport tours to Models 02, 03, 04, 05, 07 and 08, with small panorama symbols on the matching thumbnails.
+- Tours open inside the portfolio. A return control restores the model view, and each tour has a shareable link.
+
 ## Version B · Direct Lifta entry · 14 December 2026
 
 - Selecting Lifta opens the first 3D building immediately. Removed the photo sequence and project essay from this path.

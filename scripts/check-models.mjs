@@ -6,12 +6,18 @@ import assert from 'node:assert/strict';
 const models=JSON.parse(await readFile('src/data/models.json','utf8'));
 const manifest=JSON.parse(await readFile('docs/lifta-models.json','utf8'));
 const ids=new Set();
+const tours=new Set();
 const coords=(a,count)=>Array.isArray(a)&&a.length===count&&a.every(Number.isFinite);
 let files=0,links=0,sheets=0;
 const originals=existsSync('assets-source');
 for(const m of models){
   assert(Number.isInteger(m.id)&&m.id>0&&!ids.has(m.id),'Unique positive integer ID required');
   ids.add(m.id);
+  if(m.matterportId!==undefined){
+    assert(/^[A-Za-z0-9]{11}$/.test(m.matterportId),'Invalid Matterport ID for '+m.id);
+    assert(!tours.has(m.matterportId),'Duplicate Matterport tour for '+m.id);
+    tours.add(m.matterportId);
+  }
   assert(m.title&&coords(m.view,2),'Missing title or view for '+m.id);
   assert(m.entry===undefined||coords(m.entry,3),'Invalid walk entry for '+m.id);
   assert(/^models\/[\w-]+\.glb$/.test(m.glb),'Expected relative GLB path');
@@ -54,4 +60,4 @@ for(const m of models){
     links++;
   }
 }
-console.log(`Validated ${models.length} optimized models and thumbnails. ${originals?'Source hashes verified.':'Originals absent.'} ${files} PDFs, ${sheets} sheets, ${links} page links.`);
+console.log(`Validated ${models.length} optimized models and thumbnails. ${originals?'Source hashes verified.':'Originals absent.'} ${files} PDFs, ${sheets} sheets, ${links} page links, ${tours.size} tour IDs.`);

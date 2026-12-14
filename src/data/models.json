@@ -39,6 +39,7 @@
     "title": "Model 02",
     "glb": "models/LIFTA_2.glb",
     "thumbnail": "models/LIFTA_2.webp",
+    "matterportId": "iTfUjJMLTtF",
     "view": [
       211,
       33
@@ -74,6 +75,7 @@
     "title": "Model 03",
     "glb": "models/LIFTA_3.glb",
     "thumbnail": "models/LIFTA_3.webp",
+    "matterportId": "28YkEqiHrR2",
     "view": [
       24,
       36
@@ -109,6 +111,7 @@
     "title": "Model 04",
     "glb": "models/LIFTA_4.glb",
     "thumbnail": "models/LIFTA_4.webp",
+    "matterportId": "2fF6NNmFyqh",
     "view": [
       42,
       30
@@ -144,6 +147,7 @@
     "title": "Model 05",
     "glb": "models/LIFTA_5.glb",
     "thumbnail": "models/LIFTA_5.webp",
+    "matterportId": "2uoXxTzweiF",
     "view": [
       224,
       29
@@ -214,6 +218,7 @@
     "title": "Model 07",
     "glb": "models/LIFTA_7.glb",
     "thumbnail": "models/LIFTA_7.webp",
+    "matterportId": "LLHYFdbXBkh",
     "view": [
       57,
       28
@@ -249,6 +254,7 @@
     "title": "Model 08",
     "glb": "models/LIFTA_8.glb",
     "thumbnail": "models/LIFTA_8.webp",
+    "matterportId": "4Xrovh9ezoR",
     "view": [
       211,
       25

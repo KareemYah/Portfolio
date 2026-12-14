@@ -15,6 +15,12 @@ const assetUrls = new Map(models.map(model => [Number(model.id), new URL(model.g
 const documentUrls = new Map(ids.map(id => [id, new URL(`docs/LIFTA_${id}.pdf`, base).href]));
 const modelAssets = new Set(assetUrls.values());
 const route = id => `${base}#/work/lifta/models/${id}`;
+const tourIds = new Map([
+  [2, 'iTfUjJMLTtF'], [3, '28YkEqiHrR2'], [4, '2fF6NNmFyqh'],
+  [5, '2uoXxTzweiF'], [7, 'LLHYFdbXBkh'], [8, '4Xrovh9ezoR'],
+]);
+const tourUrl = id => `https://my.matterport.com/show/?m=${tourIds.get(id)}`;
+const embedUrl = id => `${tourUrl(id)}&title=0&play=1`;
 const canvasCaptureStyle = '.lv > :not(.lv-canvas) { visibility: hidden !important; }';
 let server, browser;
 
@@ -53,7 +59,9 @@ after(async () => { await browser?.close(); server?.kill(); });
 async function openPage(options = {}) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', ...options });
   page.setDefaultTimeout(20000);
-  await page.addInitScript(() => sessionStorage.setItem('portfolio-entered', 'quiet'));
+  await page.addInitScript(() => {
+    if (window === window.top) sessionStorage.setItem('portfolio-entered', 'quiet');
+  });
   const diagnostics = { errors: [], consoleErrors: [], failedResponses: [], failedRequests: [], requests: [] };
   let observing = true;
   page.on('pageerror', error => { if (observing) diagnostics.errors.push(error.message); });
@@ -204,6 +212,35 @@ async function touchHold(page, locator, dx = 0, dy = 0, axis = null, direction =
     await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await session.detach();
   }
+}
+
+// Only tour tests install this fixture. It exercises a real cross-origin iframe
+// without making CI depend on Matterport availability or its own subresources.
+async function stubTours(page) {
+  await page.route('https://my.matterport.com/**', request => request.fulfill({
+    status: 200,
+    contentType: 'text/html',
+    body: '<!doctype html><html lang="en"><title>Local tour fixture</title><body><h1>Tour fixture</h1><button type="button">Tour controls</button></body></html>',
+  }));
+}
+
+function tourRequests(diagnostics) {
+  return diagnostics.requests.filter(url => /(^|\.)matterport\.com$/.test(new URL(url).hostname));
+}
+
+async function assertTour(page, id) {
+  const dialog = page.locator('dialog.lv-tour[open]');
+  await dialog.waitFor();
+  const iframe = dialog.locator('iframe');
+  assert.equal(await iframe.count(), 1);
+  assert.equal(await iframe.getAttribute('src'), embedUrl(id), `Model ${id}: correct embedded tour`);
+  assert.notEqual(await iframe.getAttribute('allowfullscreen'), null, 'The embedded tour must allow fullscreen');
+  const external = dialog.locator('a[target="_blank"]');
+  assert.equal(await external.count(), 1);
+  assert.equal(await external.getAttribute('href'), tourUrl(id), `Model ${id}: external link matches the embedded tour`);
+  await page.frameLocator('dialog.lv-tour[open] iframe').getByRole('heading', { name: 'Tour fixture', exact: true }).waitFor();
+  assert.equal(new URL(page.url()).hash, `#/work/lifta/models/${id}/tour`);
+  return dialog;
 }
 
 test('viewer loads only the selected model and next preview, keeping drawings lazy until opened', async () => {
@@ -443,5 +480,123 @@ test('model deep links and history preserve the selected tile, and leaving the v
     await page.goto(route(8)); await ready(page, 8, 'orbit');
     assert.equal(await page.locator('.lv canvas.lv-canvas').count(), 1);
     assertClean(diagnostics, 'Deep links, history and cleanup');
+  } finally { await session.close(); }
+});
+
+test('virtual tours are lazy, map to the six supplied Matterport IDs and are unavailable for Models 01 and 06', { timeout: 120000 }, async () => {
+  const session = await openPage(), { page, diagnostics } = session;
+  try {
+    await stubTours(page);
+    await page.goto(route(1)); await ready(page, 1);
+    await page.waitForLoadState('networkidle');
+    assert.deepEqual(diagnostics.requests.filter(url => /^https?:/.test(url) && new URL(url).origin !== new URL(base).origin), [], 'Entering the model viewer must not contact third parties');
+    let opened = 0;
+    for (const id of ids) {
+      if (id !== 1) { await page.locator(`[data-pick="${id}"]`).click(); await ready(page, id); }
+      assert.equal(models.find(model => Number(model.id) === id).matterportId || null, tourIds.get(id) || null, `Model ${id}: configured tour ID`);
+      assert.equal(tourRequests(diagnostics).length, opened, `Selecting Model ${id} must not preload a tour`);
+      assert.equal(await page.locator('dialog.lv-tour iframe').count(), 0);
+      const button = page.locator('[data-action="tour"]');
+      if (!tourIds.has(id)) {
+        assert.equal(await button.isVisible(), false, `Model ${id} must not offer an unavailable tour`);
+        continue;
+      }
+      assert.equal(await page.locator('.lv-head').getByRole('button', { name: 'Virtual tour', exact: true }).isVisible(), true);
+      const historyLength = await page.evaluate(() => history.length);
+      const canvas = await page.locator('.lv-canvas').elementHandle();
+      await button.click();
+      const dialog = await assertTour(page, id);
+      assert.equal(tourRequests(diagnostics).length, ++opened, 'Opening a tour makes one on-demand iframe request');
+      assert.equal(await page.evaluate(() => history.length), historyLength, 'Opening a tour must replace the current history entry');
+      assert.equal(await canvas.evaluate(element => element.isConnected && element === document.querySelector('.lv-canvas')), true, 'Opening the tour must retain the existing viewer');
+      await dialog.locator('.lv-tour-back').click();
+      await page.locator('dialog.lv-tour[open]').waitFor({ state: 'detached' });
+      await ready(page, id);
+      assert.equal(await page.locator('dialog.lv-tour iframe').count(), 0, 'Closing the tour must remove the third-party browsing context');
+      assert.equal(new URL(page.url()).hash, `#/work/lifta/models/${id}`);
+      assert.equal(await page.evaluate(() => history.length), historyLength, 'Closing a tour must not add a history entry');
+      assert.equal(await canvas.evaluate(element => element.isConnected && element === document.querySelector('.lv-canvas')), true);
+      await canvas.dispose();
+    }
+    assert.deepEqual(tourRequests(diagnostics), [...tourIds.keys()].map(embedUrl));
+    await page.waitForLoadState('networkidle');
+    assertClean(diagnostics, 'On-demand tour mapping and cleanup');
+  } finally { await session.close(); }
+});
+
+test('Virtual tour supports keyboard entry and parent Escape without resetting the viewer or adding history', async () => {
+  const session = await openPage(), { page, diagnostics } = session;
+  try {
+    await stubTours(page);
+    await page.goto(`${base}#/work`);
+    await page.getByRole('heading', { name: 'A practice of documentation.' }).waitFor();
+    // Wait for the scheduled neighbor download before navigating away. The
+    // viewer intentionally aborts pending downloads when leaving Lifta.
+    const preview = page.waitForResponse(response => response.url() === assetUrls.get(3) && response.ok());
+    await page.goto(route(2)); await ready(page, 2);
+    await selectMode(page, 'fly', 2);
+    await (await preview).finished();
+    const historyLength = await page.evaluate(() => history.length);
+    const canvas = await page.locator('.lv-canvas').elementHandle();
+    const button = page.getByRole('button', { name: 'Virtual tour', exact: true });
+    await button.focus(); await page.keyboard.press('Enter');
+    const dialog = await assertTour(page, 2);
+    // Escape is handled by the parent document, not by the cross-origin tour.
+    await dialog.locator('.lv-tour-back').focus();
+    await page.keyboard.press('Escape');
+    await page.locator('dialog.lv-tour[open]').waitFor({ state: 'detached' });
+    await ready(page, 2, 'fly');
+    assert.equal(await page.locator('dialog.lv-tour iframe').count(), 0);
+    assert.equal(new URL(page.url()).hash, '#/work/lifta/models/2');
+    assert.equal(await page.evaluate(() => history.length), historyLength);
+    assert.equal(await canvas.evaluate(element => element.isConnected && element === document.querySelector('.lv-canvas')), true);
+    await canvas.dispose();
+    await page.goBack();
+    await page.getByRole('heading', { name: 'A practice of documentation.' }).waitFor();
+    assert.equal(new URL(page.url()).hash, '#/work', 'Browser Back should skip transient tour state');
+    assert.equal(await page.locator('.lv, .lv-tour, canvas.lv-canvas').count(), 0);
+    assertClean(diagnostics, 'Tour keyboard controls and history');
+  } finally { await session.close(); }
+});
+
+test('a direct tour route closes to its model, keeps mobile header controls separate and cleans up on navigation', async () => {
+  const session = await openPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), { page, diagnostics } = session;
+  try {
+    await stubTours(page);
+    await page.goto(`${route(5)}/tour`);
+    const dialog = await assertTour(page, 5);
+    assert.deepEqual(loadedModels(diagnostics), [], 'A shared tour link must defer the GLB until returning to 3D');
+    assert.equal(await page.locator('.lv canvas.lv-canvas').count(), 1);
+    const historyLength = await page.evaluate(() => history.length);
+    await dialog.locator('.lv-tour-back').click();
+    await page.locator('dialog.lv-tour[open]').waitFor({ state: 'detached' });
+    await ready(page, 5);
+    assert.equal(new URL(page.url()).hash, '#/work/lifta/models/5');
+    assert.equal(await page.evaluate(() => history.length), historyLength);
+    for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
+      await page.setViewportSize(viewport);
+      for (const action of ['docs', 'tour']) assert.equal(await page.locator(`[data-action="${action}"]`).isVisible(), true);
+      const boxes = await page.locator('.lv-head').evaluate(header => [...header.querySelectorAll('h1, button, a')].map(element => {
+        const box = element.getBoundingClientRect();
+        return { label: element.getAttribute('aria-label') || element.textContent.trim(), x: box.x, y: box.y, width: box.width, height: box.height };
+      }).filter(box => box.width && box.height));
+      for (let index = 0; index < boxes.length; index++) {
+        const box = boxes[index];
+        assert.ok(box.x >= -1 && box.y >= -1 && box.x + box.width <= viewport.width + 1 && box.y + box.height <= viewport.height + 1, `${viewport.width}px: header item must fit on screen: ${JSON.stringify(box)}`);
+        for (const other of boxes.slice(index + 1)) {
+          const overlapWidth = Math.min(box.x + box.width, other.x + other.width) - Math.max(box.x, other.x);
+          const overlapHeight = Math.min(box.y + box.height, other.y + other.height) - Math.max(box.y, other.y);
+          assert.ok(overlapWidth <= 1 || overlapHeight <= 1, `${viewport.width}px: ${box.label} overlaps ${other.label}`);
+        }
+      }
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${viewport.width}px: no horizontal overflow`);
+    }
+    await page.waitForLoadState('networkidle');
+    await page.getByRole('button', { name: 'Virtual tour', exact: true }).click();
+    await assertTour(page, 5);
+    await page.evaluate(() => { location.hash = '#/work'; });
+    await page.getByRole('heading', { name: 'A practice of documentation.' }).waitFor();
+    assert.equal(await page.locator('.lv, .lv-tour, canvas.lv-canvas').count(), 0, 'Leaving an open tour must remove its dialog, iframe and viewer');
+    assertClean(diagnostics, 'Direct tour route and mobile layout');
   } finally { await session.close(); }
 });

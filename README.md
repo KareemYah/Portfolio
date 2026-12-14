@@ -29,6 +29,14 @@ Install with Node 22.13+ or Node 24 and `npm ci`. Start the local server with `n
 
 Escape leaves first person. If Drawings is open, Escape closes it first. R or Reset returns to the initial orbit. The scale bar indicates metres at the orbit target. The dial indicates model orientation, without claiming geographic north. The interface, sheet index and drawing annotations are in English. Previously stored language settings are ignored.
 
+### Virtual tours
+
+Models 02, 03, 04, 05, 07 and 08 have a gold panorama symbol on their thumbnails. Select the model and choose **Virtual tour** beside **Drawings**. Choose **3D model** to return to the same view. The top-right link opens the original Matterport tour in a separate tab.
+
+Copy the address while a tour is open to share it directly, for example [Model 02](https://kareemyah.github.io/Portfolio/#/work/lifta/models/2/tour). A direct tour link defers the building download until someone returns to 3D. Regular model links make no requests to Matterport until the tour opens.
+
+To add a tour, put the case-sensitive value of the Matterport URL's `m` parameter in the model's optional `matterportId` field in [models.json](src/data/models.json). Omit the field to hide the tour button. Run `npm run models:check`, update the tour expectations in `tests/viewer.test.mjs`, and verify the public embed in a browser. Matterport’s original titles have a separate numbering scheme.
+
 ### Add a building
 
 1. Place a static, Y-up GLB in `assets-source/`, for example `assets-source/LIFTA_9.glb`. Retain the source transforms so glTF metres are correct. Keep raw files outside `public/`.

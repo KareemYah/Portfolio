@@ -6,6 +6,12 @@
 
 The existing Vite application uses plain JavaScript, Three.js, CSS, local DM Sans and Manrope fonts and hash routing. Selecting Lifta from the constellation, Index, Work or Documentation opens the full-screen viewer in Orbit mode. `#/work/lifta` resolves to `#/work/lifta/models/1` without adding a history entry. The arrow returns to the originating view, with Work as the default for an external link. Leaving the viewer disposes its canvas. Model numbers follow the upload names. The orientation dial is relative to the model axes.
 
+## Matterport tours
+
+The optional `matterportId` in each model record follows the owner's mapping. OpenVL's Matterport titles use different house numbers. Model 02 maps to House #4, 03 to #1, 04 to #7, 05 to #8, 07 to the Lifta village tour and 08 to #10. The village tour includes Arabic room labels supplied by the host.
+
+Only the tour action or a direct `#/work/lifta/models/{id}/tour` link mounts an iframe. The embedded player uses `play=1` and `title=0` to start the selected space while keeping the portfolio model label. The external link retains the original URL. The parent viewer stops camera updates during the tour and discards the iframe on close or navigation. The 3D model button works even when focus is inside Matterport, where the host may handle Escape.
+
 ## Model preparation
 
 The original models remain unchanged in the local, untracked `assets-source/` directory. [The manifest](lifta-models.json) records SHA-256 checksums, geometry counts and bounds measurements. The glTF Transform script removes unused UVs from these untextured models, flattens the hierarchy, joins compatible geometry, welds vertices and applies Meshopt compression with 16-bit positions and 12-bit normals. It decodes the output and compares bounding boxes.

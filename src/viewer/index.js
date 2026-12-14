@@ -4,9 +4,10 @@ import {rendererFor} from './renderer.js';
 import {createDownloads} from './loading.js';
 import {navigation} from './navigation.js';
 import {shell,label,hint,icon} from './ui.js';
+import {openTour} from './tour.js';
 import './viewer.css';
 
-export function mountViewer(container,requested,initialSheet,backHref='#/work'){
+export function mountViewer(container,requested,initialPanel,backHref='#/work'){
   container.innerHTML=shell();
   const root=container.firstElementChild;
   const $=s=>root.querySelector(s);
@@ -16,9 +17,13 @@ export function mountViewer(container,requested,initialSheet,backHref='#/work'){
   const abort=new AbortController(), {signal}=abort;
   const downloads=createDownloads();
   const wire=$('[data-action="wire"]');
+  const tourButton=$('[data-action="tour"]');
+  tourButton.onclick=()=>tour();
   let current=models.findIndex(m=>String(m.id)===requested);
   if(current<0)current=0;
-  let model=models[current], serial=0,mode='orbit',speed=5,raf,closeDocs,stage,nav;
+  let model=models[current], serial=0,mode='orbit',speed=5,raf,closePanel,stage,nav;
+  const initialTour=initialPanel==='tour'&&model.matterportId;
+  const initialSheet=initialPanel==='tour'?null:initialPanel;
   let previous=0,wasDrawing=false,waitForFrame=false,marks=[];
   function setMode(value,v){
     mode=value;speed=v;
@@ -36,6 +41,7 @@ export function mountViewer(container,requested,initialSheet,backHref='#/work'){
     const title=model.title;
     $('.lv-site').textContent='Lifta';
     $('.lv-model').textContent=title;
+    tourButton.hidden=!model.matterportId;
     $('.lv-sr').textContent=title;
     $('.lv-count').textContent=String(current+1).padStart(2,'0')+' / '+String(models.length).padStart(2,'0');
     canvas.setAttribute('aria-label','Interactive 3D view of Lifta, '+title);
@@ -76,7 +82,8 @@ export function mountViewer(container,requested,initialSheet,backHref='#/work'){
     $('[data-action="retry"]').onclick=()=>location.reload();
     $('[data-action="docs"]').onclick=()=>documents();
     if(initialSheet)documents(initialSheet);
-    return ()=>{serial++;closeDocs?.();abort.abort();};
+    if(initialTour)tour();
+    return ()=>{serial++;closePanel?.();abort.abort();};
   }
   nav=navigation(root,stage,signal,setMode);
   const resize=()=>{
@@ -90,16 +97,29 @@ export function mountViewer(container,requested,initialSheet,backHref='#/work'){
   function replaceHash(hash){
     if(location.hash!==hash)history.replaceState(history.state,'',hash);
   }
+  function tour(onReturn){
+    if(!model.matterportId||closePanel)return;
+    nav?.release();
+    const request=serial;
+    replaceHash(modelHash()+'/tour');
+    closePanel=openTour(model,()=>{
+      closePanel=null;
+      if(request!==serial)return;
+      replaceHash(modelHash());
+      onReturn?.();
+      tourButton.focus({preventScroll:true});
+    });
+  }
   async function documents(hotspot){
     nav?.release();
     const request=serial;
     const {openDocuments}=await import('./documents.js');
-    if(signal.aborted||request!==serial)return;
-    closeDocs=openDocuments({
+    if(signal.aborted||request!==serial||closePanel)return;
+    closePanel=openDocuments({
       model,hotspot,
       onPage:(page,index)=>replaceHash(modelHash()+'/drawings/'+page+(index?'/'+index:'')),
       onClose:()=>{
-        closeDocs=null;
+        closePanel=null;
         if(serial===request && location.hash.startsWith(modelHash()+'/drawings'))replaceHash(modelHash());
       }
     });
@@ -142,7 +162,7 @@ export function mountViewer(container,requested,initialSheet,backHref='#/work'){
   let redraw=false;
   function tick(time){
     raf=requestAnimationFrame(tick);
-    if(document.hidden||root.dataset.state!=='ready'||closeDocs){previous=0;return;}
+    if(document.hidden||root.dataset.state!=='ready'||closePanel){previous=0;return;}
     const dt=previous?(time-previous)/1000:0;previous=time;
     const moving=nav.update(time,Math.min(.08,dt));
     redraw ||= moving;
@@ -166,7 +186,7 @@ export function mountViewer(container,requested,initialSheet,backHref='#/work'){
   }
   async function select(i){
     const id=++serial;
-    nav.release();closeDocs?.();
+    nav.release();closePanel?.();
     current=i;model=models[i];
     if(!initialSheet || id>1)replaceHash(modelHash());
     root.dataset.state='loading';root.dataset.model=model.id;
@@ -225,11 +245,17 @@ export function mountViewer(container,requested,initialSheet,backHref='#/work'){
   if(!document.fullscreenEnabled)$('[data-action="expand"]').hidden=true;
   canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();stage.context(false);graphicsError();},{signal});
   canvas.addEventListener('webglcontextrestored',()=>{stage.context(true);select(current);},{signal});
-  select(current);
-  if(initialSheet)documents(initialSheet);
+  if(initialTour){
+    // A shared tour link only needs the GLB when its visitor returns to 3D.
+    localize();
+    tour(()=>select(current));
+  }else{
+    select(current);
+    if(initialSheet)documents(initialSheet);
+  }
   raf=requestAnimationFrame(tick);
   return ()=>{
-    serial++;closeDocs?.();abort.abort();cancelAnimationFrame(raf);observer.disconnect();
+    serial++;closePanel?.();abort.abort();cancelAnimationFrame(raf);observer.disconnect();
     downloads.stop();stage.dispose();
   };
 }

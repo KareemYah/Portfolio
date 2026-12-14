@@ -9,6 +9,8 @@ const icons={
   walk:'M15 4a1.8 1.8 0 1 1-3.6 0A1.8 1.8 0 1 1 15 4M6 13l1-4 5-2 4 5 3 1M12 7l-2 8 5 2 2 5M10 15l-2 4-4 2',
   fly:'M21 3 3 10l7 3 3 8L21 3ZM10 13 21 3',
   docs:'M6 3h8l5 5v13H6zM14 3v6h5M9 13h7m-7 4h5',
+  tour:'M3 5q9 4 18 0v14q-9-4-18 0ZM10 9.5l4 2.5-4 2.5Z',
+  external:'M14 4h6v6M20 4 10 14M9 5H5v14h14v-4',
   zoomIn:'M5 12h14M12 5v14',zoomOut:'M5 12h14',
   reset:'M3 9V4m0 5h5m-5 0a9 9 0 1 1 .8 8',
   wire:'m12 2 9 5v10l-9 5-9-5V7l9-5ZM3 7l9 5 9-5m-9 5v10M3 17l9-5V2m0 10 9 5',
@@ -24,7 +26,7 @@ export function icon(name){
   return `<svg class="lv-i lv-i-${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`;
 }
 const copy={
-  orbit:'Orbit',walk:'Walk',fly:'Fly',docs:'Drawings',
+  orbit:'Orbit',walk:'Walk',fly:'Fly',docs:'Drawings',tour:'Virtual tour',
   reset:'Reset view (R)',wire:'Wireframe',
   zoomIn:'Zoom in',zoomOut:'Zoom out',up:'Move up',down:'Move down',
   expand:'Full screen',shrink:'Exit full screen',
@@ -45,6 +47,7 @@ export function shell(){
       </div>
       <div class="lv-modes" role="group">${['orbit','walk','fly'].map(name=>`<button data-mode-button="${name}" aria-pressed="${name==='orbit'}">${icon(name)}<span></span></button>`).join('')}</div>
       <div class="lv-actions">
+        <button type="button" data-action="tour" aria-haspopup="dialog" hidden>${icon('tour')}<span>${label('tour')}</span></button>
         <button data-action="docs">${icon('docs')}<span></span></button>
       </div>
     </header>
@@ -65,7 +68,7 @@ export function shell(){
         <div class="lv-count" dir="ltr"></div>
       </div>
       <div class="lv-picker" role="group">${action('prev')}
-        <div class="lv-strip">${models.map((m,i)=>`<button data-pick="${m.id}"><span aria-hidden="true">${String(i+1).padStart(2,'0')}</span><img alt="" fetchpriority="${i===0?'high':'auto'}" draggable="false" src="${import.meta.env.BASE_URL+esc(m.thumbnail)}" width="224" height="144" /></button>`).join('')}</div>
+        <div class="lv-strip">${models.map((m,i)=>`<button data-pick="${m.id}"${m.matterportId?' aria-description="Virtual tour available" title="Virtual tour available"':''}><span aria-hidden="true">${String(i+1).padStart(2,'0')}</span><img alt="" fetchpriority="${i===0?'high':'auto'}" draggable="false" src="${import.meta.env.BASE_URL+esc(m.thumbnail)}" width="224" height="144" />${m.matterportId?icon('tour'):''}</button>`).join('')}</div>
       ${action('next')}</div>
     </div>
     <div class="lv-loading" role="status"><span></span><progress max="100" value="0"></progress><button data-action="retry" hidden></button></div>
