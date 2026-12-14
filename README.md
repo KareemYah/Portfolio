@@ -15,12 +15,72 @@ The Version B snapshot before the galaxy and sound upgrade is tagged `version-b-
 
 `docs/EXPERIENCE-MASTER-PROMPT.md` records the owner's brief in columns and the execution prompt. `docs/SPATIAL-ART-DIRECTION.md` records the research and official technical references.
 
+## Lifta architectural viewer
+
+On the [Lifta page](https://kareemyah.github.io/Portfolio/#/work/lifta) choose **Explore 3D models** or [open the viewer](https://kareemyah.github.io/Portfolio/#/work/lifta/models/1) directly. [Sections A & B](https://kareemyah.github.io/Portfolio/#/work/lifta/models/1/drawings/5) open inside the same site. The direct route is `#/work/lifta/models/1`. Changing the number selects a different building. The first model is loaded on entry to the viewer. One neighbor is fetched after the first frame, unless the tab is hidden or data saving or a 2G connection is detected. Ordinary portfolio routes do not load the GLBs. The model picker replaces the current hash, so browser Back can return to Lifta in one step.
+
+Install with Node 22.13+ or Node 24 and `npm ci`. Start the local server with `npm run dev`. A direct viewer visit starts silently. The standard portfolio entrance and four Lifta photographs remain available.
+
+| Mode | Controls |
+| --- | --- |
+| Orbit | Drag to orbit, right-drag to pan, wheel to zoom. On touch, drag with one finger and pan or pinch with two. Double-click or double-tap a surface to focus. Arrow keys rotate and plus/minus zoom. |
+| Walk | WASD moves, Shift runs. Click inside to lock the pointer. Drag to look where locking is unavailable. On touch, move the left stick while dragging elsewhere to look. |
+| Fly | WASD flies in camera space. Q descends and E ascends. Z and X roll. Scroll or use plus/minus to change speed. Touch uses the stick, drag and vertical arrows. |
+
+Escape leaves first person. If Drawings is open, Escape closes it first. R or Reset returns to the initial orbit. The scale bar indicates metres at the orbit target. The dial indicates model orientation, without claiming geographic north. The interface, sheet index and drawing annotations are in English. Previously stored language settings are ignored.
+
+### Add a building
+
+1. Place a static, Y-up GLB in `assets-source/`, for example `assets-source/LIFTA_9.glb`. Retain the source transforms so glTF metres are correct. Keep raw files outside `public/`.
+2. Add a record to [src/data/models.json](src/data/models.json). Use a unique positive integer ID and set `glb` and `thumbnail` to matching paths relative to `public/`. The first item sets the first tile. In the example below remove the PDF and hotspot entries until the file exists.
+3. Run `npm run models:optimize` then `npm run models:thumbnails`. The thumbnail script uses local Chromium. Override `CHROMIUM_PATH` if needed. These commands regenerate derivatives for every configured record. [The size manifest](docs/lifta-models.json) includes SHA-256 checksums of the untouched originals.
+4. Review the result. `view` is the initial azimuth and elevation in degrees. The viewer applies node transforms, centers X and Z on the bounds and moves the lowest Y to zero. Optional `entry` is a feet position in this normalized coordinate frame. Omit it for automatic placement. For topographic models, verify entry on an actual accessible surface. The solver checks clearance before use.
+5. Run `npm run models:check`, `npm run build` and `npm run test:viewer`. Update the expected ID list in the regression test when intentionally changing the eight-building collection.
+
+```json
+{
+  "id": 9,
+  "title": "Model 09",
+  "glb": "models/LIFTA_9.glb",
+  "thumbnail": "models/LIFTA_9.webp",
+  "view": [32, 25],
+  "pdfs": [
+    {"label": "Ground floor plan", "file": "docs/LIFTA_9-plan.pdf"}
+  ],
+  "hotspots": [
+    {"position": [2.2, 1.85, 3.6], "label": "Entrance", "pdf": 0, "page": 2}
+  ],
+  "notes": ""
+}
+```
+
+### Explore the drawings
+
+Choose **Drawings** to open the first plan for the current building, or choose **Sections** on its surface in Orbit mode. A direct link such as `#/work/lifta/models/1/drawings/5` opens the fifth sheet in the cleaned set. The address follows sheet changes. Select a thumbnail or use the arrow keys. Search matches drawing names, codes and technical text. Zoom with the wheel, pinch, double-click, or use the controls. Drag to pan. Press 0 to fit the page. Choose **3D model** or press Escape to close.
+
+Eight PDFs contain 90 sheets. The original covers and supplier information are excluded. Each web index loads on demand with its own WebP thumbnails. Normal browsing loads only the selected plate at full preview resolution. Deeper zoom uses PDF.js to render finer detail. **Download PDF** saves the complete cleaned set for the selected building.
+
+The public sets are for study only. Raw uploads stay outside the published site and repository. The web build works directly from the optimized models and cleaned drawings. Restore the original GLBs in the ignored `assets-source/` directory before rerunning the optimizer.
+
+### Add engineering drawings
+
+Copy approved PDFs into `public/docs/`. Put each file into the correct model’s `pdfs` array. Use paths like `docs/LIFTA_1-plan.pdf` with the exact filename spelling. Multiple PDFs are supported. Without an index, the viewer renders pages using PDF.js. An indexed set uses an optional `index` path like `docs/LIFTA_1/index.json`. The index contains the ordered sheet codes, groups, names and extracted text. Each code corresponds to a WebP plate and a smaller `-thumb.webp` in that folder. In a hotspot, `pdf` starts at zero and `page` starts at one. Position the marker on or slightly outside the surface in normalized metres. Markers obscured by geometry are hidden. The example coordinates above are illustrative.
+
+`npm run models:check` validates file presence and signatures, indexes, coordinate formats and optimized model hashes. When `assets-source/` is present, it also verifies the original model hashes. Confirm page content and placement visually. Rebuild after editing the JSON or adding documents. PDF.js, its worker and supporting data load from the site on demand. Search requires a text layer. Scans may need OCR. Any files put under `public/` are downloadable when the site is published.
+
+The preparation script is specific to the eight original sets. To reproduce the derivatives install PyMuPDF 1.26 and Pillow, then run `python scripts/prepare-drawings.py /path/to/originals`. Keep those original files outside the served site. The script expects filenames such as `LIFTA 1.pdf`, checks the known title-block geometry and compares the result with the input. It overwrites the derivatives. Other layouts need their own measurements and review.
+
+### Architecture and QA
+
+The route dynamically imports `src/viewer/index.js`. Presentation lives in `ui.js` and `viewer.css`. The rendering code uses an OffscreenCanvas worker when available and a main-thread WebGL 2 fallback. `navigation.js` uses OrbitControls and first-person controls. `walk.js` handles the BVH, gravity and capsule contacts. `documents.js` renders the drawing index and viewer. `pdf.js` loads the PDF engine on demand. See [viewer QA](docs/lifta-viewer.md) for measurements and [the changelog](CHANGELOG.md) for this release.
+
+
 ## Develop and preview
 
-Requires Node.js 20.19+ or 22.12+ (validated with Node 24).
+Requires Node.js 22.13+ (validated with Node 24).
 
 ```sh
-npm ci --cache /workspace/.npm-cache
+npm ci
 npm run dev -- --strictPort
 ```
 
@@ -35,11 +95,12 @@ Pages publishes the root of `gh-pages`, with no custom domain. The project URL r
 ```sh
 npm run build:pages
 PORTFOLIO_TEST_BASE=/Portfolio npm test
+PORTFOLIO_TEST_BASE=/Portfolio npm run test:viewer
 ```
 
 Vite rewrites bundled assets for this base, and project media URLs use `import.meta.env.BASE_URL`. Navigation uses hash routes, so direct project links do not require server rewrites.
 
-To publish, copy `dist/` into a separate checkout of `gh-pages`, retain `.nojekyll`, commit, and push normally. Preserve `version-a/index.html` and the existing hashed files in `assets/`: the archived Version A page still uses those root assets. Do not use a clean deployment that deletes the archive or old assets. No automatic source-branch deployment is configured.
+To publish, copy `dist/` into a separate checkout of `gh-pages`, retain `.nojekyll`, commit, and push normally. Preserve `version-a/`, `version-b-1/`, `version-b/`, `media/` and the existing hashed files in `assets/`: the archived Version A page still uses those root assets. Do not use a clean deployment that deletes the archive or old assets. No automatic source-branch deployment is configured.
 
 The original Version A Pages snapshot is commit `c14fbcc77f97a4ebcfa3ad93c9177ba3c272c2ad`; its history is retained for rollback. Source Version A is commit `975ec4750e8001c6f1ac1911c83f2d6a84ad1e95`.
 
@@ -71,7 +132,7 @@ The selected cases are Lifta, the archival reconstruction film, Visualising Saff
 - `#/`: spatial constellation and accessible Index.
 - `#/work`: curated project collection.
 - `#/practice/documentation`, `#/practice/curation`, `#/practice/artworks`: practice areas.
-- `#/work/lifta`: four-photograph spatial journey, followed by the project account and an external OpenVL model link.
+- `#/work/lifta`: photographic journey and project text, both linked to the integrated viewer. The OpenVL archive link remains in the credits.
 - `#/work/archival-reconstruction`: “Reconstructing absence,” supplied film and particle study.
 - `#/work/a-place-remembered`: the separate grandmother-memory project introduction.
 - `#/work/<slug>`: other case narratives, process disclosures, credits and sources.

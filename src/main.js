@@ -5,6 +5,7 @@ import '@fontsource/manrope/latin-500.css';
 import '@fontsource/manrope/latin-700.css';
 import '@fontsource/manrope/latin-800.css';
 import './style.css';
+import liftaModels from './data/models.json';
 import './constellation.css';
 import { mountConstellation } from './constellation.js';
 import { mountMemory } from './memory.js';
@@ -103,6 +104,21 @@ function render() {
   if(home)renderHome();
   else if(route==='/work'){stopScene=renderPracticeIndex(main)||(()=>{});pageTitle='Selected work';document.body.classList.add('theme-practice');}
   else if(route.startsWith('/practice/') && practiceAreas.some(a=>route===`/practice/${a.id}`)){const area=practiceAreas.find(a=>route===`/practice/${a.id}`);stopScene=renderPracticeIndex(main,area.id)||(()=>{});pageTitle=area.title;document.body.classList.add('theme-practice');}
+  else if(/^\/work\/lifta\/models(?:\/\d+(?:\/drawings(?:\/\d+(?:\/\d+)?)?)?)?$/.test(route)){
+    const parts=route.split('/');
+    const initialSheet=parts[5]==='drawings'?{page:Number(parts[6])||1,pdf:Number(parts[7])||0}:null;
+    pageTitle='Lifta · 3D models';
+    document.body.className='theme-models';
+    const chosen=liftaModels.find(m=>String(m.id)===route.split('/')[4]) || liftaModels[0];
+    main.innerHTML=`<div role="status" class="viewer-start"><img width="224" height="144" fetchpriority="high" src="${import.meta.env.BASE_URL+escape(chosen.thumbnail)}" alt="">Lifta · ${escape(chosen.title)}</div>`;
+    let cancelled=false,dispose;
+    stopScene=()=>{cancelled=true;dispose?.();};
+    import('./viewer/index.js').then(({mountViewer})=>{
+      if(!cancelled)dispose=mountViewer(main,parts[4],initialSheet);
+    }).catch(()=>{
+      if(!cancelled)main.innerHTML='<div class="viewer-start">Viewer unavailable. <a href="#/work/lifta">Back to Lifta</a></div>';
+    });
+  }
   else if(route==='/work/lifta'){stopScene=mountImageJourney(main,projects.find(p=>p.slug==='lifta'));pageTitle='Lifta';document.body.classList.add('theme-journey');}
   else if(route==='/memory' || route==='/work/archival-reconstruction'){stopScene=mountMemory(main);pageTitle='Reconstructing absence';document.body.classList.add('theme-memory');}
   else if(route==='/about'){renderAbout();pageTitle='About';document.body.classList.add('theme-editorial');}

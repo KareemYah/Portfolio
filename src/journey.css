@@ -6,3 +6,21 @@
 .theme-journey .soundscape-dock{left:auto;right:5%;bottom:18px}.journey-chapters button{min-height:44px}
 .journey-arrow{width:13px;height:13px;display:inline-block;vertical-align:-2px;margin-left:5px}.journey-skip .journey-arrow{transform:rotate(90deg)}
 @media(max-width:700px){.theme-journey .soundscape-dock{left:auto;right:18px;bottom:70px}.journey-chapters button{min-width:44px}.journey-chapters i{width:32px}.journey-hint{position:absolute;left:0;bottom:43px;max-width:140px}.journey-hint small{display:block;font-size:8px}.journey-bottom{gap:10px}.journey-skip{min-height:44px}.journey-chapters{gap:2px}}
+.journey-topline .journey-explore {
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:10px 16px;border:1px solid #eae6da59;border-radius:32px;
+  color:#f1ede4;background:#0c1013b0;letter-spacing:0;white-space:nowrap;
+  transition:background .24s,border-color .24s;
+}
+.journey-topline .journey-explore:hover{border-color:#eee8d7;background:#30322b}
+@media(max-width:580px){.journey-topline .journey-explore{padding-inline:11px;font-size:10px;gap:5px}}
+.theme-models{overflow:hidden;background:#14171b;color:#eae7e0}
+.theme-models :is(#header,#footer){display:none}
+.viewer-start{display:grid;height:100dvh;place-content:center;gap:16px;text-align:center}
+@media(max-width:580px){
+  .journey-topline{left:4%;right:4%;gap:6px;top:82px}
+  .journey-topline a{font-size:10px}
+  .journey-topline .journey-explore{padding-block:7px}
+  .image-journey:not(.journey-reduced) .journey-title{top:max(125px,17%)}
+}
+@media(max-width:365px){.journey-topline>a:last-child svg{display:none}}

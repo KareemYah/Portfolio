@@ -8,15 +8,26 @@
     "build": "vite build",
     "build:pages": "vite build --base=/Portfolio/",
     "preview": "vite preview --host 0.0.0.0 --port 3000",
-    "test": "node --test tests/portfolio.test.mjs"
+    "test": "node --test tests/portfolio.test.mjs",
+    "models:optimize": "node scripts/optimize-models.mjs",
+    "models:thumbnails": "node scripts/thumbnails.mjs",
+    "test:viewer": "node --test tests/viewer.test.mjs tests/walk.test.mjs",
+    "models:check": "node scripts/check-models.mjs"
   },
   "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "meshoptimizer": "^1.3.0",
     "playwright": "^1.56.1",
     "vite": "^7.2.2"
   },
   "dependencies": {
     "@fontsource/dm-sans": "^5.3.1",
     "@fontsource/manrope": "^5.3.2",
-    "three": "^0.187.0"
+    "pdfjs-dist": "^6.5.438",
+    "three": "^0.187.0",
+    "three-mesh-bvh": "^0.10.1"
   }
 }

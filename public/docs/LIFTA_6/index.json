@@ -1,0 +1,62 @@
+[
+  {
+    "code": "A001",
+    "group": "Plans",
+    "title": "Site plan",
+    "text": "A101 1 A102 A102 A101 2 2 1 - - - - - - - - SCALE: 1/8\" = 1'-0\" A001 1 SITE PLAN"
+  },
+  {
+    "code": "A002",
+    "group": "Plans",
+    "title": "Floor plan",
+    "text": "A101 1 A102 A102 A101 2 2 1 - - - - - - - - 1 A201 2 A201 SCALE: 1/8\" = 1'-0\" A002 1 LEVEL 1 FLP"
+  },
+  {
+    "code": "A003",
+    "group": "Plans",
+    "title": "Roof plan",
+    "text": "A101 1 A102 A102 A101 2 2 1 - - - - - - - - 1 A201 2 A201 SCALE: 1/8\" = 1'-0\" A003 1 LEVEL 2 FLP"
+  },
+  {
+    "code": "A101",
+    "group": "Elevations",
+    "title": "East & north",
+    "text": "LEVEL 1 FLP -16' - 8\" LEVEL 2 FLP -8' - 9\" 1 A201 LEVEL 1 FLP -16' - 8\" LEVEL 2 FLP -8' - 9\" 2 A201 SCALE:1 : 75 A101 1 EAST ELEVATION SCALE:1 : 75 A101 2 NORTH ELEVATION"
+  },
+  {
+    "code": "A102",
+    "group": "Elevations",
+    "title": "South & west",
+    "text": "LEVEL 1 FLP -16' - 8\" LEVEL 2 FLP -8' - 9\" 2 A201 LEVEL 1 FLP -16' - 8\" LEVEL 2 FLP -8' - 9\" 1 A201 SCALE:1 : 75 A102 1 SOUTH ELEVATION SCALE:1 : 75 A102 2 WEST ELEVATION"
+  },
+  {
+    "code": "A201",
+    "group": "Sections",
+    "title": "Sections A & B",
+    "text": "LEVEL 1 FLP -16' - 8\" LEVEL 2 FLP -8' - 9\" 2 A201 LEVEL 1 FLP -16' - 8\" LEVEL 2 FLP -8' - 9\" 1 A201 SCALE:1 : 75 A201 1 SECTION A SCALE:1 : 75 A201 2 SECTION B"
+  },
+  {
+    "code": "A301",
+    "group": "Areas",
+    "title": "Area plan & schedule",
+    "text": "407 SF Room 2 275 SF Room 3 1526 SF Room 1 220 SF Room 4 SCALE: 3/16\" = 1'-0\" A301 1 Area Sheet AREA SCHEDULE # Level Area LEVEL 2 FLP 1 LEVEL 2 FLP 1526 SF 2 LEVEL 2 FLP 407 SF 3 LEVEL 2 FLP 275 SF 4 LEVEL 2 FLP 220 SF 2428 SF"
+  },
+  {
+    "code": "A401",
+    "group": "Spatial studies",
+    "title": "Axonometric view",
+    "text": "SCALE: A401 1 3D PRESENTATION VIEW"
+  },
+  {
+    "code": "A402",
+    "group": "Spatial studies",
+    "title": "Material study",
+    "text": "SCALE: A402 1 3D MODELING VIEW"
+  },
+  {
+    "code": "A403",
+    "group": "Spatial studies",
+    "title": "Point cloud",
+    "text": "SCALE: A403 1 3D MODELING VIEW PC"
+  }
+]

@@ -343,7 +343,7 @@ export function mountSoundscape() {
     sync();
   }, { signal });
 
-  const alreadyEntered = ['quiet', 'sound'].includes(readSession(ENTRY_KEY));
+  const alreadyEntered = document.body.classList.contains('theme-models') || ['quiet', 'sound'].includes(readSession(ENTRY_KEY));
   root.dataset.entered = String(alreadyEntered);
   dock.hidden = !alreadyEntered;
   if (!supported) {

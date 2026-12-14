@@ -5,3 +5,6 @@ dist/
 !.env.example
 test-results/
 *.log
+
+# Original model and drawing files stay in the authoring workspace.
+/assets-source/

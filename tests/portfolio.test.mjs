@@ -67,7 +67,11 @@ test('home, constellation, curated index, case studies and navigation work', asy
   await page.locator('.universe-index a[href="#/work/lifta"]').click();
   await page.getByRole('heading', { level: 1, name: 'Lifta', exact: true }).waitFor();
   assert.match(await page.title(), /Lifta/);
-  const externalViewer = page.locator('.practice-viewer a');
+  for (const link of ['.journey-explore', '.practice-viewer a']) {
+    assert.equal(await page.locator(link).getAttribute('href'), '#/work/lifta/models/1');
+    assert.equal(await page.locator(link).getAttribute('target'), null);
+  }
+  const externalViewer = page.locator('.practice-credits a[href^="https://openvl.nira.app/"]');
   assert.match(await externalViewer.getAttribute('href'), /^https:\/\/openvl\.nira\.app\//);
   assert.equal(await externalViewer.getAttribute('target'), '_blank');
   assert.match(await externalViewer.getAttribute('rel'), /noopener/);
